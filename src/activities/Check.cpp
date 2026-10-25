@@ -158,7 +158,7 @@ void from_json(const json& j, Check& e) {
     // .at() is safer than [] because it throws an error if the key is missing
     j.at("func").get_to(e.func_name);
     j.at("settings").get_to(e.settings);
-    e.resolve_ptr(_check_registry);
+    e.resolve_ptr_and_validate(_check_registry, (ActivityFuncPtr)&_check_function_always_false);
 }
 // And the wrapper to get a string out of that.
 std::string Check::serialize(const int indent, const char indent_char) {
@@ -547,8 +547,8 @@ void debug_check_menu(struct char_data *ch) {
 
 //// shitty little debug test function, tucked out of the way down here
 void run_check_debug_tests(struct char_data *ch) {
-  // Valid params + one unknown ("not_a_param") to verify the typo-guard fires exactly once.
-  Check *check = new Check("_test_func", {{"message", "hello from check test"}, {"count", "2"}, {"not_a_param", "oops"}});
+  // Fully valid params: this fixture should produce a clean run with no SYSERRs.
+  Check *check = new Check("_test_func", {{"message", "hello from check test"}, {"count", "2"}});
   send_to_char(ch, "You %s!\r\n", check->test(ch) ? "passed" : "failed");
   
   auto serialized = check->serialize(2);

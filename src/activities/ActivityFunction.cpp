@@ -241,6 +241,28 @@ void ActivityFunction::resolve_ptr(const std::map<std::string, ActivityFuncSpec>
   }
 }
 
+// from_json() counterpart to the deserializing ctor: resolve the pointer, then
+// enforce the same settings validation (required params present, etc). On
+// failure, park the safe no-op fallback so bad data can't reach a real function.
+void ActivityFunction::resolve_ptr_and_validate(const std::map<std::string, ActivityFuncSpec>& registry,
+                                                ActivityFuncPtr fallback_func_ptr) {
+  auto it = registry.find(func_name);
+  if (it == registry.end()) {
+    mudlog_vfprintf(nullptr, LOG_SYSLOG,
+        "SYSERR: Invalid func name '%s' loaded from serialization. Using fallback.",
+        func_name.c_str());
+    func_ptr = fallback_func_ptr;
+    return;
+  }
+
+  if (!validate_settings_against_spec(func_name, it->second, settings)) {
+    func_ptr = fallback_func_ptr;
+    return;
+  }
+
+  func_ptr = it->second.func_ptr;
+}
+
 // Regular constructor: store func_name and settings, look up spec, validate.
 ActivityFunction::ActivityFunction(const std::string& type,
                                    const std::map<std::string, std::string>& supplied_settings,

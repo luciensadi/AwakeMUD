@@ -59,8 +59,8 @@ const std::string Option::stringify() const {
 
 //// shitty little debug test function, tucked out of the way down here
 void run_option_debug_tests(struct char_data *ch) {
-  std::vector<Check> preconditions = {Check("_test_func", {{"a", "b"}})};
-  std::vector<Check> tests = {Check("_test_func", {{"a", "b"}})};
+  std::vector<Check> preconditions = {Check("_test_func", {{"message", "option precondition check"}})};
+  std::vector<Check> tests = {Check("_test_func", {{"message", "option test check"}})};
   Option *option = new Option("sluggy", "This is the menu text.", preconditions, tests, Outcome("pass_msg", {}, {}), Outcome("fail_msg", {}, {}));
 
   send_to_char(ch, "Option '%s' %s available to you, and you succeeded on the checks for it.\r\n", option->slug.c_str(), option->is_available_to_ch(ch) ? "is" : "is not");

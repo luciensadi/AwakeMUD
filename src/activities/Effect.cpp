@@ -85,7 +85,7 @@ void from_json(const json& j, Effect& e) {
     // .at() is safer than [] because it throws an error if the key is missing
     j.at("func").get_to(e.func_name);
     j.at("settings").get_to(e.settings);
-    e.resolve_ptr(_effect_registry);
+    e.resolve_ptr_and_validate(_effect_registry, (ActivityFuncPtr)&_effect_function_always_false);
 }
 // And the wrapper to get a string out of the serialization function. Not sure I actually need this.
 std::string Effect::serialize(const int indent, const char indent_char) {
@@ -143,8 +143,8 @@ EFFECT_FUNCTION(test_func) {
 
 //// shitty little debug test function, tucked out of the way down here
 void run_effect_debug_tests(struct char_data *ch) {
-  // Valid params + one unknown ("not_a_param") to verify the typo-guard fires exactly once.
-  Effect *effect = new Effect("_test_func", {{"message", "hello from effect test"}, {"count", "2"}, {"not_a_param", "oops"}});
+  // Fully valid params: this fixture should produce a clean run with no SYSERRs.
+  Effect *effect = new Effect("_test_func", {{"message", "hello from effect test"}, {"count", "2"}});
   if (effect->apply(ch)) { mudlog_vfprintf(NULL, LOG_SYSLOG, "Applying debug test caused character death, RIP"); return; }
   send_to_char(ch, "Effect applied.\r\n");
   

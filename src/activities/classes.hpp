@@ -147,6 +147,14 @@ public:
   // SYSERR and leaves func_ptr null if not found. Used by from_json() paths.
   void resolve_ptr(const std::map<std::string, ActivityFuncSpec>& registry);
 
+  // Resolves func_ptr from the registry AND validates the settings against the
+  // spec, mirroring the deserializing constructor: parks fallback_func_ptr (and
+  // logs a SYSERR) if the name is unknown or required params are missing. Use
+  // this from from_json() paths so nested (de)serialization gets the same
+  // safety as direct construction.
+  void resolve_ptr_and_validate(const std::map<std::string, ActivityFuncSpec>& registry,
+                                ActivityFuncPtr fallback_func_ptr);
+
   virtual std::string serialize(const int indent = -1, const char indent_char = ' ') = 0;
   const char *get_func_name() { return func_name.empty() ? "(not set)" : func_name.c_str(); }
 

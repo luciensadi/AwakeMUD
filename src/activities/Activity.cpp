@@ -143,15 +143,15 @@ Situation* Activity::get_next_situation_from_outcome(const Outcome *outcome, str
 
 //// shitty little debug test function, tucked out of the way down here
 void run_activity_debug_tests(struct char_data *ch) {
-  std::vector<Check> opt_preconditions = {Check("_test_func", {{"a", "b"}})};
-  std::vector<Check> opt_tests = {Check("_test_func", {{"c", "d"}})};
+  std::vector<Check> opt_preconditions = {Check("_test_func", {{"message", "activity option precondition"}})};
+  std::vector<Check> opt_tests = {Check("_test_func", {{"message", "activity option test"}})};
   std::vector<Check> opt_false_tests = {Check("always_false", {})};
 
-  std::vector<Check> checkvec = {Check("_test_func", {{"g", "h"}})};
-  std::vector<Effect> effectvec = {Effect("_test_func", {{"i", "j"}})};
+  std::vector<Check> checkvec = {Check("_test_func", {{"message", "situation precondition"}})};
+  std::vector<Effect> effectvec = {Effect("_test_func", {{"message", "situation effect"}})};
   std::vector<Option> optionvec = {
     Option("sluggy", "This is the menu text.", opt_preconditions, opt_tests, Outcome("pass_msg", {}, {}), Outcome("fail_msg", {}, {})),
-    Option("alwaysfalse", "This is the false menu text.", opt_preconditions, opt_false_tests, Outcome("pass_msg", {}, {}), Outcome("fail_msg", {}, {}))
+    Option("alwaysfalse", "This is the false menu text.", opt_false_tests, {}, Outcome("pass_msg", {}, {}), Outcome("fail_msg", {}, {}))
   };
 
   Situation *situation = new Situation(
@@ -172,7 +172,7 @@ void run_activity_debug_tests(struct char_data *ch) {
     1,
     time(0),
     time(0),
-    {Check("_test_func", {{"a", "b"}})}, // always-true precondition
+    {Check("_test_func", {{"message", "activity precondition"}})}, // always-true precondition
     {{
       "sitslug",
       Situation(

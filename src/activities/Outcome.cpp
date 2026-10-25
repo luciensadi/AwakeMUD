@@ -373,7 +373,7 @@ public:
 
 //// shitty little debug test function, tucked out of the way down here
 void run_outcome_debug_tests(struct char_data *ch) {
-  std::vector<Effect> effectvec = {Effect("_test_func", {{"a", "b"}})};
+  std::vector<Effect> effectvec = {Effect("_test_func", {{"message", "outcome effect"}})};
   Outcome *outcome = new Outcome("my message", effectvec, {"slug here"});
 
   if (outcome->apply(ch)) { mudlog_vfprintf(NULL, LOG_SYSLOG, "Applying debug outcome caused character death, RIP"); return; }
