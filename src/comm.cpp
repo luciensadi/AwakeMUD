@@ -2533,6 +2533,12 @@ void free_editing_structs(descriptor_data *d, int state)
   d->edit_effects_original.clear();
   d->edit_slugs_original.clear();
 
+  // Stale MenuFrames would route the next session's input into
+  // handle_menu_frames() with dangling edit pointers -- always clear them.
+  d->menu_frame_stack.clear();
+  d->menu_frame_return_state = CON_PLAYING;
+  d->check_edit_context = CheckEditContext();
+
   if (d->edit_room) {
     DeleteRoom(d->edit_room);
     d->edit_room = NULL;
