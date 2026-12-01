@@ -1435,12 +1435,12 @@ const char *get_plaintext_matrix_score_stats(struct char_data *ch, int detect) {
       echoes_found++;
       if (echoes[ci].incremental)
         snprintf(ENDOF(buf), sizeof(buf) - strlen(buf), "%s%s (%d)",
-          echoes_found > 0 ? ", " : "",
+          echoes_found > 1 ? ", " : "",
           echoes[ci].name,
           GET_ECHO(ch, ci));
       else
         snprintf(ENDOF(buf), sizeof(buf) - strlen(buf), "%s%s",
-          echoes_found > 0 ? ", " : "",
+          echoes_found > 1 ? ", " : "",
           echoes[ci].name);
     }
     if (echoes_found > 0) snprintf(ENDOF(buf), sizeof(buf) - strlen(buf), "\r\n");
@@ -1567,12 +1567,12 @@ ACMD(do_matrix_score)
       echoes_found++;
       if (echoes[ci].incremental)
         snprintf(ENDOF(buf), sizeof(buf) - strlen(buf), "%s%s (%d)",
-          echoes_found > 0 ? ", " : "",
+          echoes_found > 1 ? ", " : "",
           echoes[ci].name,
           GET_ECHO(ch, ci));
       else
         snprintf(ENDOF(buf), sizeof(buf) - strlen(buf), "%s%s",
-          echoes_found > 0 ? ", " : "",
+          echoes_found > 1 ? ", " : "",
           echoes[ci].name);
     }
     if (echoes_found > 0) snprintf(ENDOF(buf), sizeof(buf) - strlen(buf), "\r\n");
