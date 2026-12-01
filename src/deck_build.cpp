@@ -1140,7 +1140,7 @@ ACMD(do_build) {
 
   // If we failed, shorten the build time.
   if (success < 1) {
-      success = srdice() + srdice();
+      success = number(1, 6) + number(1, 6);
   }
 
   GET_PART_INITIAL_BUILD_TICKS(obj) = GET_PART_BUILD_TICKS_REMAINING(obj) = duration_in_minutes / success;
