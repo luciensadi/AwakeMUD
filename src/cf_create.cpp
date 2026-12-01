@@ -273,9 +273,17 @@ ACMD(do_forms)
   }
 
   if (is_abbrev(func, "forget")) {
+    char tokens[MAX_STRING_LENGTH], *s;
+
     FAILURE_CASE(AFF_FLAGGED(ch, AFF_COMPLEX_FORM_PROGRAM), "You can't forget a complex form while focusing on learning a form.");
 
     skip_spaces(&param);
+    strcpy(tokens, param);
+    if (*param == '"' && (s = strtok(tokens, "\"")))
+      param = s;
+    else if (*param == '\'' && (s = strtok(tokens, "'")))
+      param = s;
+
     for (form = asist->contains; form; form = form->next_content) {
       if (keyword_appears_in_obj(param, form) && GET_OBJ_TYPE(form) == ITEM_COMPLEX_FORM) 
         break;
