@@ -1174,6 +1174,12 @@ struct descriptor_data
   Faction *edit_faction;
   PCExDesc *edit_exdesc;
   Playergroup *edit_pgroup; /* playergroups */
+
+  std::vector<std::unique_ptr<MenuFrame>> menu_frame_stack;
+
+  // Connection state to restore to when the menu frame stack empties (see MenuFrame.cpp).
+  int menu_frame_return_state;
+
   // If you add more of these edit_whatevers, touch comm.cpp's free_editing_structs and add them!
 
   int canary;
@@ -1194,6 +1200,7 @@ struct descriptor_data
       edit_helpfile(NULL), edit_complex(NULL), edit_complex_original(NULL),
       edit_apartment(NULL), edit_apartment_original(NULL), edit_apartment_room(NULL),
       edit_apartment_room_original(NULL), edit_faction(NULL), edit_exdesc(NULL), edit_pgroup(NULL),
+      menu_frame_stack(), menu_frame_return_state(CON_PLAYING),
       canary(CANARY_VALUE), pProtocol(NULL)
   {
     // Zero out our metrics.
