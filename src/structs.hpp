@@ -32,6 +32,7 @@
 #include "chargen.hpp"
 #include "vision_overhaul.hpp"
 #include "drugs.hpp"
+#include "MenuFrame.hpp"
 
 class Faction;
 class ApartmentComplex;
