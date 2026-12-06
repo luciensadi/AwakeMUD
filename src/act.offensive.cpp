@@ -1047,6 +1047,16 @@ ACMD(do_prone)
   // Set wait state.
   WAIT_STATE(ch, 0.5 RL_SEC);
 
+  // Stop, drop, and roll
+  if (GET_CHAR_FIRE_DURATION(ch) > 0) {
+    if (--GET_CHAR_FIRE_DURATION(ch) < 1) {
+      act("The flames around $n are extinguished.", FALSE, ch, 0, 0, TO_ROOM);
+      act("You manage to extinguish the flames surrounding you.", FALSE, ch, 0, 0, TO_CHAR);
+      GET_CHAR_FIRE_DURATION(ch) = 0;
+      GET_CHAR_FIRE_CAUSED_BY_PC(ch) = FALSE;
+    }
+  }
+
   if (AFF_FLAGGED(ch, AFF_PRONE)) {
     // Wounded? You gotta pass a Will test to stand (SR3 p106)
     if (GET_PHYSICAL(ch) < 10 || GET_MENTAL(ch) < 10) {
