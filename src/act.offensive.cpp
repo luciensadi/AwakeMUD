@@ -1047,6 +1047,19 @@ ACMD(do_prone)
   // Set wait state.
   WAIT_STATE(ch, 0.5 RL_SEC);
 
+  // Stop, drop, and roll
+  if (GET_CHAR_FIRE_DURATION(ch) > 0) {
+    if (--GET_CHAR_FIRE_DURATION(ch) < 1) {
+      act("The flames around $n are extinguished.", FALSE, ch, 0, 0, TO_ROOM);
+      act("You manage to extinguish the flames surrounding you.", FALSE, ch, 0, 0, TO_CHAR);
+      GET_CHAR_FIRE_DURATION(ch) = 0;
+      GET_CHAR_FIRE_CAUSED_BY_PC(ch) = FALSE;
+    } else {
+      act("$n rolls in an attempt to extinguish the flames.", FALSE, ch, 0, 0, TO_ROOM);
+      act("You roll, dampening the flames but you're still ^Ron fire^n!", FALSE, ch, 0, 0, TO_CHAR);
+    }
+  }
+
   if (AFF_FLAGGED(ch, AFF_PRONE)) {
     // Wounded? You gotta pass a Will test to stand (SR3 p106)
     if (GET_PHYSICAL(ch) < 10 || GET_MENTAL(ch) < 10) {
@@ -1094,18 +1107,18 @@ ACMD(do_prone)
     }
 
     if (!attach) {
-      act("$n settles into a prone position.", TRUE, ch, 0, 0, TO_ROOM);
-      send_to_char("You settle into a prone position.\r\n", ch);
+      act("$n drops prone.", TRUE, ch, 0, 0, TO_ROOM);
+      send_to_char("You drop prone.\r\n", ch);
     } else {
       if (GET_ACCESSORY_TYPE(attach) == ACCESS_TRIPOD) {
-        act("$n settles into a prone position, deploying $p's tripod.", TRUE, ch, weapon, 0, TO_ROOM);
-        send_to_char("You settle into a prone position, taking an additional moment to deploy your weapon's tripod.\r\n", ch);
+        act("$n drops prone and deploys $p's tripod.", TRUE, ch, weapon, 0, TO_ROOM);
+        send_to_char("You drop prone, taking an additional moment to deploy your weapon's tripod.\r\n", ch);
         // Lose an additional half an init pass to simulate the simple action to deploy the tripod.
         GET_INIT_ROLL(ch) -= 5;
         WAIT_STATE(ch, 1 RL_SEC);
       } else {
-        act("$n settles into a prone position, resting $p on its bipod.", TRUE, ch, weapon, 0, TO_ROOM);
-        send_to_char("You settle into a prone position, resting your weapon on its bipod.\r\n", ch);
+        act("$n drops prone, resting $p on its bipod.", TRUE, ch, weapon, 0, TO_ROOM);
+        send_to_char("You drop prone, resting your weapon on its bipod.\r\n", ch);
       }
     }
 
