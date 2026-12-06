@@ -2381,8 +2381,8 @@ void raw_cast_manipulation_spell(struct char_data *ch, struct char_data *vict, i
               if (number(0, 8) <= basedamage + 1) {
                 act("^RThe flames continue to burn around $m!^N", FALSE, vict, 0, 0, TO_ROOM);
                 send_to_char("^RYou continue to burn!\r\n", vict);
-                int rolled_fire_duration = srdice() + 1;
-                GET_CHAR_FIRE_DURATION(vict) = MIN(force, rolled_fire_duration);
+                int rolled_fire_duration = dice(1,6) + 1; // +1 because final tick is for messaging only
+                GET_CHAR_FIRE_DURATION(vict) = MIN(force+1, rolled_fire_duration);
                 GET_CHAR_FIRE_BONUS_DAMAGE(vict) = (int) (force / 6);
                 GET_CHAR_FIRE_CAUSED_BY_PC(vict) = !IS_NPC(ch);
               }
