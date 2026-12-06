@@ -1383,14 +1383,13 @@ void shop_buy(char *arg, size_t arg_len, struct char_data *ch, struct char_data 
     }
 
     // If they have a pre-existing order, just bump up the quantity and update the order time.
+    // But only if that order hasn't already arrived.
     struct shop_order_data *order = shop_table[shop_nr].order;
     for (; order; order = order->next)
-      if (order->player == GET_IDNUM(ch) && order->item == sell->vnum)
+      if (order->player == GET_IDNUM(ch) && order->item == sell->vnum && order->timeavail > time(0))
         break;
 
     if (order) {
-      if (order->timeavail < time(0))
-        order->timeavail = time(0);
       order->number += buynum;
       order->timeavail = order->timeavail + (int)(SECS_PER_MUD_DAY * totaltime);
     } else {
@@ -2496,8 +2495,13 @@ void shop_rec(char *arg, struct char_data *ch, struct char_data *keeper, vnum_t 
 		return;
 	}
   for (struct shop_order_data *order = shop_table[shop_nr].order; order; order = order->next) {
-    if (order->player == GET_IDNUM(ch) && order->timeavail < time(0) && !--number)
+    if (order->player == GET_IDNUM(ch) && !--number)
     {
+      if (order->timeavail > time(0)) {
+          snprintf(buf, sizeof(buf), "%s That order hasn't arrived yet.", GET_CHAR_NAME(ch));
+          do_say(keeper, buf, cmd_say, SCMD_SAYTO);
+          return;
+      }
       struct obj_data *obj = read_object(order->item, VIRTUAL, OBJ_LOAD_REASON_SHOP_RECEIVE), *cred = get_first_credstick(ch, "credstick");
       if (!cred && shop_table[shop_nr].type == SHOP_LEGAL) {
         if (access_level(ch, LVL_ADMIN)) {
