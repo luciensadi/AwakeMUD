@@ -136,13 +136,16 @@ void cfedit_parse(struct descriptor_data *d, const char *arg)
         // Others multiply by a set multiplier based on software type.
         program_size *= programs[GET_COMPLEX_FORM_PROGRAM(FORM)].multiplier;
       }
+      GET_COMPLEX_FORM_SIZE(d->edit_obj) = program_size;
+
       if (success <= 0) {
-        GET_COMPLEX_FORM_LEARNING_TICKS_LEFT(d->edit_obj) = (GET_COMPLEX_FORM_SIZE(d->edit_obj) * 60) / (number(1, 6) + number(1, 6));
-        GET_COMPLEX_FORM_ORIGINAL_TICKS_LEFT(d->edit_obj) = (GET_COMPLEX_FORM_SIZE(d->edit_obj) * 60);
+        success = number(1, 6) + number(1, 6);
+
+        GET_COMPLEX_FORM_LEARNING_TICKS_LEFT(d->edit_obj) = (GET_COMPLEX_FORM_SIZE(d->edit_obj) * 60) / success;
+        GET_COMPLEX_FORM_ORIGINAL_TICKS_LEFT(d->edit_obj) = GET_COMPLEX_FORM_LEARNING_TICKS_LEFT(d->edit_obj);
         GET_COMPLEX_FORM_LEARNING_FAILED(d->edit_obj) = 1;
-      } else {        
-        GET_COMPLEX_FORM_SIZE(d->edit_obj) = program_size;
-        GET_COMPLEX_FORM_LEARNING_TICKS_LEFT(d->edit_obj) = (program_size / success) * 60;
+      } else {
+        GET_COMPLEX_FORM_LEARNING_TICKS_LEFT(d->edit_obj) = (program_size * 60) / success;
         GET_COMPLEX_FORM_ORIGINAL_TICKS_LEFT(d->edit_obj) = GET_COMPLEX_FORM_LEARNING_TICKS_LEFT(d->edit_obj);
         GET_COMPLEX_FORM_CREATOR_IDNUM(d->edit_obj) = GET_IDNUM(CH);
       }
@@ -273,9 +276,17 @@ ACMD(do_forms)
   }
 
   if (is_abbrev(func, "forget")) {
+    char tokens[MAX_STRING_LENGTH], *s;
+
     FAILURE_CASE(AFF_FLAGGED(ch, AFF_COMPLEX_FORM_PROGRAM), "You can't forget a complex form while focusing on learning a form.");
 
     skip_spaces(&param);
+    strcpy(tokens, param);
+    if (*param == '"' && (s = strtok(tokens, "\"")))
+      param = s;
+    else if (*param == '\'' && (s = strtok(tokens, "'")))
+      param = s;
+
     for (form = asist->contains; form; form = form->next_content) {
       if (keyword_appears_in_obj(param, form) && GET_OBJ_TYPE(form) == ITEM_COMPLEX_FORM) 
         break;
