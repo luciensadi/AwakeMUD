@@ -692,7 +692,7 @@ ACMD(do_cook) {
   int skill = get_skill(ch, SKILL_BR_COMPUTER, target) + MIN(GET_SKILL(ch, SKILL_BR_COMPUTER), GET_DECK_ACCESSORY_COOKER_RATING(cooker));
   int success = success_test(skill, target);
   if (success < 1) {
-      success = srdice() + srdice();
+      success = number(1, 6) + number(1, 6);
       GET_OBJ_TIMER(chip) = -1;
   }
   GET_DECK_ACCESSORY_COOKER_TIME_REMAINING(cooker) = (GET_OBJ_VAL(chip, 1) * 24) / success;
