@@ -551,7 +551,7 @@ struct char_point_data
   ubyte lastdamage;
   int track[2];
   Bitfield vision[NUM_VISION_TYPES];
-  ubyte fire[3];
+  int fire[3];
   ubyte binding;
   ubyte reach[2];
   int extras[2];
