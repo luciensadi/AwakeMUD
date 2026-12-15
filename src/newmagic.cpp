@@ -1455,7 +1455,7 @@ void raw_cast_detection_spell(struct char_data *ch, struct char_data *vict, int 
         } else {
           send_to_char(FAILED_CAST, ch);
         }
-        spell_drain(ch, spell, force, direct_sustain);
+        spell_drain(ch, spell, force, 0, direct_sustain);
       }
       break;
     case SPELL_INFRAVISION:
@@ -1482,7 +1482,7 @@ void raw_cast_detection_spell(struct char_data *ch, struct char_data *vict, int 
           direct_sustain = create_sustained(ch, vict, spell, force, 0, success, spells[spell].draindamage);
         } else
           send_to_char(FAILED_CAST, ch);
-        spell_drain(ch, spell, force, direct_sustain);
+        spell_drain(ch, spell, force, 0, direct_sustain);
       }
       break;
   }
@@ -2852,7 +2852,7 @@ void raw_cast_manipulation_spell(struct char_data *ch, struct char_data *vict, i
           direct_sustain = create_sustained(ch, vict, spell, force, 0, success, spells[spell].draindamage);
         } else
           send_to_char(FAILED_CAST, ch);
-        spell_drain(ch, spell, force, direct_sustain);
+        spell_drain(ch, spell, force, 0, direct_sustain);
       }
       break;
     case SPELL_LEVITATE:
@@ -2879,7 +2879,7 @@ void raw_cast_manipulation_spell(struct char_data *ch, struct char_data *vict, i
           direct_sustain = create_sustained(ch, vict, spell, force, 0, success, spells[spell].draindamage);
         } else
           send_to_char(FAILED_CAST, ch);
-        spell_drain(ch, spell, force, direct_sustain);
+        spell_drain(ch, spell, force, 0, direct_sustain);
       }
       break;
   }
