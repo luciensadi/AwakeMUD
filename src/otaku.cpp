@@ -380,7 +380,7 @@ int get_free_echoes(struct char_data *ch)
 void disp_submersion_menu(struct descriptor_data *d)
 {
   CLS(CH);
-  send_to_char(CH, "Deep in the resonance you focus on becoming closer to the matrix:\r\n"
+  send_to_char(CH, "Deep in the Resonance you focus on becoming closer to the Matrix:\r\n"
                " 1) Increase submersion grade (%s)\r\n"
                " 2) Learn a new echo (%d echoes available)\r\n"
                " 3) Return to reality\r\n"
@@ -447,7 +447,7 @@ void submersion_parse(struct descriptor_data *d, char *arg)
         case '3':
           STATE(d) = CON_PLAYING;
           PLR_FLAGS(CH).RemoveBit(PLR_SUBMERSION);
-          send_to_char("Submersion cancelled.\r\n", CH);
+          send_to_char("Submersion completed.\r\n", CH);
           break;
         default:
           disp_submersion_menu(d);
@@ -458,12 +458,14 @@ void submersion_parse(struct descriptor_data *d, char *arg)
       if (*arg == 'y') {
         if (!submersion_cost(CH, TRUE)) { // Actually spends the points for submersion
           send_to_char("Returning to main menu.\r\n", CH);
+          disp_submersion_menu(d);
           d->edit_mode = SUBMERSION_MAIN;
           return;
         }
         GET_GRADE(CH)++;
-        send_to_char(CH, "You feel yourself grow closer to the resonance, opening new echoes for you to learn.\r\n");
+        send_to_char(CH, "You feel yourself grow closer to the Resonance, opening new echoes for you to learn.\r\n");
         send_to_char("Returning to main menu.\r\n", CH);
+        disp_submersion_menu(d);
         d->edit_mode = SUBMERSION_MAIN;
       } else {
         disp_submersion_menu(d);
@@ -474,6 +476,7 @@ void submersion_parse(struct descriptor_data *d, char *arg)
       number = atoi(arg);
       if (*arg == 'q') {
         send_to_char("Returning to main menu.\r\n", CH);
+        disp_submersion_menu(d);
         d->edit_mode = SUBMERSION_MAIN;
       }
       else if (number >= ECHO_MAX) 
@@ -482,8 +485,9 @@ void submersion_parse(struct descriptor_data *d, char *arg)
         send_to_char("You aren't able to learn that echo at this time. Select another echo to learn: ", CH);
       else {
         SET_ECHO(CH, number, GET_ECHO(CH, number) + 1);
-        send_to_char(CH, "New ways to manipulate the resonance open up before you as you learn %s.\r\n", echoes[number].name);
+        send_to_char(CH, "New ways to manipulate the Resonance open up before you as you learn %s.\r\n", echoes[number].name);
         send_to_char("Returning to main menu.\r\n", CH);
+        disp_submersion_menu(d);
         d->edit_mode = SUBMERSION_MAIN;
       }
       break;   
