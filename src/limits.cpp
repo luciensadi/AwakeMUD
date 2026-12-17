@@ -1334,7 +1334,7 @@ void misc_update(void)
             if (sus->spell == SPELL_IGNITE) {
               send_to_char("Your body erupts in flames!\r\n", sus->other);
               act("$n's body suddenly bursts into flames!\r\n", TRUE, sus->other, 0, 0, TO_ROOM);
-              GET_CHAR_FIRE_DURATION(sus->other) = srdice();
+              GET_CHAR_FIRE_DURATION(sus->other) = dice(1,6) + 1;
               GET_CHAR_FIRE_BONUS_DAMAGE(sus->other) = 0;
               GET_CHAR_FIRE_CAUSED_BY_PC(sus->other) = !is_npc;
             } else {
@@ -1481,6 +1481,11 @@ void misc_update(void)
         else if (ch->in_room->sector_type != SPIRIT_HEARTH && weather_info.sky >= SKY_RAINING && !ROOM_FLAGGED(ch->in_room, ROOM_INDOORS)) {
           GET_CHAR_FIRE_DURATION(ch) -= 2;
         }
+      }
+
+      // Rolling on the ground? Fire goes out faster.
+      if(AFF_FLAGGED(ch, AFF_PRONE)) {
+          GET_CHAR_FIRE_DURATION(ch) -= 1;
       }
 
       if (GET_CHAR_FIRE_DURATION(ch) < 1) {
