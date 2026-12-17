@@ -1483,6 +1483,11 @@ void misc_update(void)
         }
       }
 
+      // Rolling on the ground? Fire goes out faster.
+      if(AFF_FLAGGED(ch, AFF_PRONE)) {
+          GET_CHAR_FIRE_DURATION(ch) -= 1;
+      }
+
       if (GET_CHAR_FIRE_DURATION(ch) < 1) {
         act("The flames around $n die down.", FALSE, ch, 0, 0, TO_ROOM);
         act("The flames surrounding you die down.", FALSE, ch, 0, 0, TO_CHAR);
