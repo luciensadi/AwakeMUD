@@ -5533,8 +5533,9 @@ ACMD(do_holster)
 		}
 	}
 
-	// Set last-holstered flag on this holster.
-	GET_HOLSTER_MOST_RECENT_FLAG(cont) = TRUE;
+	// Set last-holstered flag on this holster, unless it's a fingertip compartment, which doesn't use this logic
+	if (GET_OBJ_TYPE(cont) == ITEM_HOLSTER)
+	  GET_HOLSTER_MOST_RECENT_FLAG(cont) = TRUE;
 	return;
 }
 
@@ -5660,7 +5661,8 @@ ACMD(do_draw)
 		}
 		else
 		{
-			GET_HOLSTER_MOST_RECENT_FLAG(holster) = FALSE;
+			if (GET_OBJ_TYPE(holster) == ITEM_HOLSTER)
+			  GET_HOLSTER_MOST_RECENT_FLAG(holster) = FALSE;	
 		}
 		return;
 	}
