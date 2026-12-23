@@ -30,6 +30,14 @@ method_function ignore_function_sorted_by_bit[NUM_IGNORE_BITS] {
   &IgnoreData::toggle_blocking_docwagon_visibility
 };
 
+/*
+  TODO: Discord ignore addition:
+  - You get to define up to 50 usernames you don't want to hear from.
+  - These usernames are stored in a triplet: your ID, the username string, and the last-seen date.
+  - You can list all your ignores (alphabetical, showing last-seen date); create; delete. (No edit)
+  - Staff can also list all your ignores.
+*/
+
 ACMD(do_ignore) {
   /* if (GET_LEVEL(tch) > LVL_MORTAL)
     send_to_char("You can't ignore staff members.\r\n", ch); */

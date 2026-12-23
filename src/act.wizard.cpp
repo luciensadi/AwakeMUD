@@ -3997,11 +3997,13 @@ ACMD(do_wizwho)
         snprintf(line, sizeof(line), " [^c%6.6s^n]  ^b%-30s^n  Room: [^c%8ld^n] Idle: [^c%4d^n]",
                 GET_WHOTITLE(tch),
                 GET_CHAR_NAME(tch),
-                tch->in_room->number, tch->char_specials.timer);
+                tch->in_room ? tch->in_room->number : -1,
+                tch->char_specials.timer);
       else
         snprintf(line, sizeof(line), " [^c%6.6s^n]  ^b%-30s^n  Room: [^c%8ld^n] Idle: [^c-AFK^n]",
                 GET_WHOTITLE(tch),
-                GET_CHAR_NAME(tch), tch->in_room->number);
+                GET_CHAR_NAME(tch),
+                tch->in_room ? tch->in_room->number : -1);
       if (d->connected)
         snprintf(buf, sizeof(buf), " ^r(Editing)^n\r\n");
       else if (tch == d->original)
