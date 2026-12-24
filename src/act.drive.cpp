@@ -718,8 +718,13 @@ ACMD(do_upgrade)
       else
         affect_veh(veh, mod->affected[0].location, -GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod))->affected[0].modifier);
 
-      veh->usedload += get_obj_vehicle_load_usage(mod, TRUE);
+#ifdef DIES_IRAE
+      // Without a way to create more load space (e.g., uninstalling seats), only truck-size or larger vehicles can be practically up-armored
+      // As written, this also erroneously includes the +body from dikote
       GET_VEHICLE_MOD_LOAD_SPACE_REQUIRED(GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod))) = (veh->body * veh->body) * totalarmor * 5;
+#endif
+
+      veh->usedload += get_obj_vehicle_load_usage(mod, TRUE);
       mod->affected[0].modifier = totalarmor;
       affect_veh(veh, mod->affected[0].location, mod->affected[0].modifier);
       if (GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)) != mod)
