@@ -91,6 +91,7 @@ extern bool process_spotted_invis(struct char_data *ch, struct char_data *vict);
 extern int get_max_skill_for_char(struct char_data *ch, int skill, int type);
 extern int find_sight(struct char_data *ch);
 extern void restore_carried_vehicle_pointers();
+extern void recalculate_vehicle_usedload(struct veh_data *veh);
 
 extern SPECIAL(johnson);
 extern SPECIAL(landlord_spec);
@@ -4867,7 +4868,7 @@ char *replace_substring(const char *source, char *dest, const char *replace_targ
 }
 
 // Adds the amount to the ammobox, then processes its weight etc.
-void update_ammobox_ammo_quantity(struct obj_data *ammobox, int amount, const char *caller)
+void update_ammobox_ammo_quantity(struct obj_data *ammobox, int amount, const char *caller, struct veh_data *veh)
 {
   if (!ammobox)
   {
@@ -4913,6 +4914,11 @@ void update_ammobox_ammo_quantity(struct obj_data *ammobox, int amount, const ch
   if (ammobox->carried_by)
   {
     calc_weight(ammobox->carried_by);
+  }
+
+  // If there's a vehicle involved, update the vehicle's load.
+  if (veh) {
+    recalculate_vehicle_usedload(veh);
   }
 }
 

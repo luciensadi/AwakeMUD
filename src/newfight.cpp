@@ -436,7 +436,7 @@ bool hit_with_multiweapon_toggle(struct char_data *attacker, struct char_data *v
           // Subtract the full ammo count. NPCs are the exception: Their manned weapons have unlimited ammo.
           if (weap_ammo) {
             if (!IS_NPC(att->ch)) {
-              update_ammobox_ammo_quantity(weap_ammo, -(att->ranged->burst_count), "newfight burst deduction");
+              update_ammobox_ammo_quantity(weap_ammo, -(att->ranged->burst_count), "newfight burst deduction", att->veh);
               AMMOTRACK(att->ch, GET_AMMOBOX_WEAPON(weap_ammo), GET_AMMOBOX_TYPE(weap_ammo), AMMOTRACK_COMBAT, -(att->ranged->burst_count));
             }
           } else {
