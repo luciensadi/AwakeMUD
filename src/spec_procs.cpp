@@ -1966,7 +1966,7 @@ SPECIAL(car_dealer)
     add_veh_to_map(newveh);
     save_single_vehicle(newveh);
     return TRUE;
-  } else if (CMD_IS("probe") || CMD_IS("info")) {
+  } else if (CMD_IS("probe")) {
     argument = one_argument(argument, buf);
     if (!(veh = get_veh_list(buf, world[car_room].vehicles, ch))) {
       // Bail out so standard probe can kick in.
@@ -1974,6 +1974,15 @@ SPECIAL(car_dealer)
     }
     send_to_char(ch, "^yProbing shopkeeper's ^n%s^y...^n\r\n", GET_VEH_NAME(veh));
     do_probe_veh(ch, veh);
+    return TRUE;
+  } else if (CMD_IS("info")) {
+    argument = one_argument(argument, buf);
+    if (!(veh = get_veh_list(buf, world[car_room].vehicles, ch))) {
+      // Bail out so standard info can kick in.
+      return FALSE;
+    }
+    send_to_char(ch, "^yThe salesperson points you towards ^n%s^y...^n\r\n\r\n", GET_VEH_NAME(veh));
+    send_to_char(GET_VEH_DESC(veh), ch);
     return TRUE;
   } else if (CMD_IS("value") || CMD_IS("sell")) {
     argument = one_argument(argument, buf);
