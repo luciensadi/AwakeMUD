@@ -43,7 +43,6 @@ void add_follower(struct char_data * ch, struct char_data * leader);
 extern void docwagon(struct char_data *ch);
 extern void die(struct char_data * ch, idnum_t cause_of_death, bool should_splatter_and_scream);
 extern void affect_total(struct char_data * ch);
-extern struct obj_data *get_first_credstick(struct char_data *ch, const char *arg);
 extern struct char_data *give_find_vict(struct char_data * ch, char *arg);
 extern int perform_give(struct char_data * ch, struct char_data * vict, struct obj_data * obj);
 extern int belongs_to(struct char_data *ch, struct obj_data *obj);
@@ -2957,7 +2956,7 @@ SPECIAL(fixer)
     }
 
     // We default to cash-- only look for a credstick if they used the credstick command.
-    if (force_credstick && !(credstick = get_first_credstick(ch, "credstick"))) {
+    if (force_credstick && !(credstick = get_first_credstick(ch))) {
       send_to_char("You don't have a credstick.\r\n", ch);
       return TRUE;
     }
@@ -3672,7 +3671,7 @@ SPECIAL(bank)
       send_to_char("How much do you want to transfer?\r\n", ch);
       return TRUE;
     }
-    if (!(credstick = get_first_credstick(ch, "credstick"))) {
+    if (!(credstick = get_first_credstick(ch))) {
       send_to_char("You don't have any activated credsticks to transfer from.\r\n", ch);
       return TRUE;
     }
@@ -7842,7 +7841,7 @@ SPECIAL(pocsec_unlocker) {
     }
 
     // We default to cash-- only look for a credstick if they used the credstick command.
-    if (force_credstick && !(credstick = get_first_credstick(ch, "credstick"))) {
+    if (force_credstick && !(credstick = get_first_credstick(ch))) {
       send_to_char("You don't have an activated credstick.\r\n", ch);
       return TRUE;
     }
@@ -7939,7 +7938,7 @@ SPECIAL(soulbound_unbinder) {
   }
 
   // We default to cash-- only look for a credstick if they used the credstick command.
-  if (force_credstick && !(credstick = get_first_credstick(ch, "credstick"))) {
+  if (force_credstick && !(credstick = get_first_credstick(ch))) {
     send_to_char("You don't have an activated credstick.\r\n", ch);
     return TRUE;
   }

@@ -75,6 +75,9 @@ void obj_to_bioware(struct obj_data *object, struct char_data *ch, bool recalc =
 void    extract_obj(struct obj_data *obj, bool dont_warn_on_kept_items=FALSE);
 void    extract_veh(struct veh_data *veh);
 void    extract_icon(struct matrix_icon *icon);
+
+struct obj_data *get_first_credstick(struct char_data *ch);
+
 /* ******* characters ********* */
 
 struct char_data *get_char_room(const char *name, struct room_data *room);

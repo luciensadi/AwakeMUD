@@ -3444,19 +3444,26 @@ int belongs_to(struct char_data *ch, struct obj_data *obj)
     return 0;
 }
 
-struct obj_data *get_first_credstick(struct char_data *ch, const char *arg)
-{
+struct obj_data *get_first_credstick(struct char_data *ch) {
   struct obj_data *obj;
-  int i;
 
-  for (obj = ch->carrying; obj; obj = obj->next_content)
-    if (belongs_to(ch, obj) && isname(arg, obj->text.keywords))
+  for (obj = ch->carrying; obj; obj = obj->next_content) {
+    if (belongs_to(ch, obj)
+        && GET_OBJ_TYPE(obj) == ITEM_MONEY
+        && GET_ITEM_MONEY_IS_CREDSTICK(obj)) {
       return obj;
+    }
+  }
 
-  for (i = 0; i < NUM_WEARS - 1; i++)
-    if (GET_EQ(ch, i) && belongs_to(ch, GET_EQ(ch, i)) &&
-        isname(arg, GET_EQ(ch, i)->text.keywords))
+  for (int i = 0; i < NUM_WEARS - 1; i++) {
+    if (GET_EQ(ch, i)
+        && belongs_to(ch, GET_EQ(ch, i))
+        && GET_OBJ_TYPE(obj) == ITEM_MONEY
+        && GET_ITEM_MONEY_IS_CREDSTICK(obj))
+    {
       return GET_EQ(ch, i);
+    }
+  }
 
   return NULL;
 }

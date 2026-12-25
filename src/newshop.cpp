@@ -28,7 +28,6 @@
 extern struct time_info_data time_info;
 extern const char *pc_race_types[];
 
-extern struct obj_data *get_first_credstick(struct char_data *ch, const char *arg);
 extern void reduce_abilities(struct char_data *vict);
 extern void do_probe_object(struct char_data * ch, struct obj_data * j, bool is_in_shop);
 extern void weight_change_object(struct obj_data * obj, float weight);
@@ -1135,7 +1134,7 @@ void shop_buy(char *arg, size_t arg_len, struct char_data *ch, struct char_data 
     return;
   if (!is_ok_char(keeper, ch, shop_nr))
     return;
-  struct obj_data *obj = NULL, *cred = get_first_credstick(ch, "credstick");
+  struct obj_data *obj = NULL, *cred = get_first_credstick(ch);
   struct shop_sell_data *sell;
   int price, buynum;
   bool cash = FALSE;
@@ -1456,7 +1455,7 @@ void shop_sell(char *arg, struct char_data *ch, struct char_data *keeper, vnum_t
   if (!is_ok_char(keeper, ch, shop_nr))
     return;
 
-  struct obj_data *obj = NULL, *cred = get_first_credstick(ch, "credstick");
+  struct obj_data *obj = NULL, *cred = get_first_credstick(ch);
   struct shop_sell_data *sell = shop_table[shop_nr].selling;
 
   if (!*arg) {
@@ -2502,7 +2501,7 @@ void shop_rec(char *arg, struct char_data *ch, struct char_data *keeper, vnum_t 
           do_say(keeper, buf, cmd_say, SCMD_SAYTO);
           return;
       }
-      struct obj_data *obj = read_object(order->item, VIRTUAL, OBJ_LOAD_REASON_SHOP_RECEIVE), *cred = get_first_credstick(ch, "credstick");
+      struct obj_data *obj = read_object(order->item, VIRTUAL, OBJ_LOAD_REASON_SHOP_RECEIVE), *cred = get_first_credstick(ch);
       if (!cred && shop_table[shop_nr].type == SHOP_LEGAL) {
         if (access_level(ch, LVL_ADMIN)) {
           send_to_char(ch, "You stare unblinkingly at %s until %s makes an exception to the no-credstick, no-sale policy.\r\n",
@@ -2553,7 +2552,7 @@ void shop_cancel(char *arg, struct char_data *ch, struct char_data *keeper, vnum
           int repayment_amount = total_prepayment - (total_prepayment / PREORDER_RESTOCKING_FEE_DIVISOR);
           if (repayment_amount > 0) {
             // In this instance, we do a raw refund, then decrement the shop purchase amount.
-            if (!shop_table[shop_nr].type == SHOP_LEGAL) {
+            if (shop_table[shop_nr].type != SHOP_LEGAL) {
               GET_NUYEN_RAW(ch) += repayment_amount;
               act("$n hands $N some nuyen.", FALSE, keeper, 0, ch, TO_ROOM);
             } else {
@@ -3498,7 +3497,7 @@ void shop_install(char *argument, struct char_data *ch, struct char_data *keeper
   int install_cost = get_cyberware_install_cost(obj);
 
   // Try to deduct the install cost from their credstick.
-  struct obj_data *cred = get_first_credstick(ch, "credstick");
+  struct obj_data *cred = get_first_credstick(ch);
   if (!cred || install_cost > GET_BANK(ch))
     cred = NULL;
 
@@ -3578,7 +3577,7 @@ void shop_uninstall(char *argument, struct char_data *ch, struct char_data *keep
   int uninstall_cost = get_cyberware_install_cost(obj);
 
   // Try to deduct the install cost from their credstick.
-  struct obj_data *cred = get_first_credstick(ch, "credstick");
+  struct obj_data *cred = get_first_credstick(ch);
   if (!cred || uninstall_cost > GET_BANK(ch))
     cred = NULL;
 
