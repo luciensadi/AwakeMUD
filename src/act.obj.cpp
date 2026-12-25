@@ -144,9 +144,9 @@ void perform_put(struct char_data *ch, struct obj_data *obj, struct obj_data *co
 
 	if (GET_OBJ_TYPE(cont) == ITEM_WORN)
 	{
-		if (GET_OBJ_TYPE(obj) == ITEM_SPELL_FORMULA || GET_OBJ_TYPE(obj) == ITEM_DESIGN || GET_OBJ_TYPE(obj) == ITEM_PART)
+		if (GET_OBJ_TYPE(obj) == ITEM_SPELL_FORMULA || GET_OBJ_TYPE(obj) == ITEM_DESIGN || GET_OBJ_TYPE(obj) == ITEM_PART || GET_OBJ_TYPE(obj) == ITEM_PROGRAM)
 		{
-			act("You can't store spell formulas, designs, or parts in $P.", FALSE, ch, obj, cont, TO_CHAR);
+			act("You can't store spell formulas, designs, programs, or parts in $P.", FALSE, ch, obj, cont, TO_CHAR);
 			return;
 		}
 
@@ -5533,8 +5533,9 @@ ACMD(do_holster)
 		}
 	}
 
-	// Set last-holstered flag on this holster.
-	GET_HOLSTER_MOST_RECENT_FLAG(cont) = TRUE;
+	// Set last-holstered flag on this holster, unless it's a fingertip compartment, which doesn't use this logic
+	if (GET_OBJ_TYPE(cont) == ITEM_HOLSTER)
+	  GET_HOLSTER_MOST_RECENT_FLAG(cont) = TRUE;
 	return;
 }
 
@@ -5660,7 +5661,8 @@ ACMD(do_draw)
 		}
 		else
 		{
-			GET_HOLSTER_MOST_RECENT_FLAG(holster) = FALSE;
+			if (GET_OBJ_TYPE(holster) == ITEM_HOLSTER)
+			  GET_HOLSTER_MOST_RECENT_FLAG(holster) = FALSE;	
 		}
 		return;
 	}
