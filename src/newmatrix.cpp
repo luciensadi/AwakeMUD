@@ -2113,7 +2113,7 @@ ACMD(do_analyze)
 
 ACMD(do_logon)
 {
-  bool tarbabied = false, decker_extracted = false;
+  bool tarbabied = false, decker_extracted = false, tried_subsystem = false;
 
   if (!PERSONA) {
     send_to_char(ch, "You can't do that while hitching.\r\n");
@@ -2149,21 +2149,23 @@ ACMD(do_logon)
       return;
     }
   } else {
-    // Subsystem trap door? Test against the local subsystem instead of destination ACCESS
-    for (int sub = ACIFS_ACCESS; sub < NUM_ACIFS; sub++) {
-      if (!str_cmp(argument, mtx_subsystem_names[sub]) && matrix[PERSONA->in_host].stats[sub][MTX_STAT_TRAPDOOR]) {
+      // Check normal exits before subsystems
+      for (struct exit_data *exit = matrix[PERSONA->in_host].exit; (target_host <= 0) && exit; exit = exit->next) {
+        if (isname(argument, exit->addresses))
+          target_host = real_host(exit->host);
+      }
+  }   
+  // No exits found, try a subsystem trap door?
+  for (int sub = ACIFS_ACCESS; (target_host <= 0) && sub < NUM_ACIFS; sub++) {
+    if (is_abbrev(argument, mtx_subsystem_names[sub])) {
+      tried_subsystem = true;
+      if (matrix[PERSONA->in_host].stats[sub][MTX_STAT_TRAPDOOR]) {
         target_host = PERSONA->in_host;
         subsystem = sub;
         trapdoor_host = real_host(matrix[PERSONA->in_host].stats[sub][MTX_STAT_TRAPDOOR]);
-        break;
       }
     }
-    // Check normal exits (if we haven't already found a target)
-    for (struct exit_data *exit = matrix[PERSONA->in_host].exit; (target_host <= 0) && exit; exit = exit->next)
-      if (isname(argument, exit->addresses))
-        target_host = real_host(exit->host);
   }
-
   if (target_host > 0 && matrix[target_host].alert <= 2) {
     int success = system_test(target_host, ch, subsystem, SOFT_DECEPTION, 0, &tarbabied, &decker_extracted);
     if (decker_extracted)
@@ -2194,7 +2196,12 @@ ACMD(do_logon)
       return;
     }
   }
-  send_to_icon(PERSONA, "You haven't located any hosts with the address '%s'.\r\n", argument);
+  if (tried_subsystem) {
+    send_to_icon(PERSONA, "You haven't located any trapdoors in that subsystem.\r\n");
+  }
+  else {
+    send_to_icon(PERSONA, "You haven't located any hosts with the address '%s'.\r\n", argument);
+  }
 }
 
 ACMD(do_logoff)
@@ -3110,6 +3117,30 @@ ACMD(do_decrypt)
       return;
     }
   }
+  if (is_abbrev(argument, "LTG")) {
+    rnum_t parent_rnum = real_host(matrix[PERSONA->in_host].parent);
+    if (parent_rnum < 0 || !(matrix[parent_rnum].type == HOST_LTG || matrix[parent_rnum].type == HOST_PLTG)) {
+      send_to_char("This host isn't connected to an LTG.\r\n", ch);
+    } else {
+      if (_decrypt_host_access(ch, parent_rnum))
+        return;
+    }
+    return;
+  }
+
+  for (struct exit_data *exit = matrix[PERSONA->in_host].exit; exit; exit = exit->next) {
+    rnum_t host_rnum = real_host(exit->host);
+
+    if (host_rnum < 0)
+      continue;
+
+    if (isname(argument, exit->addresses)) {
+      if (_decrypt_host_access(ch, host_rnum))
+        return;
+      return;
+    }
+  }
+
   if (is_abbrev(argument, "slave") || is_abbrev(argument, "files") || is_abbrev(argument, "access")) {
     int mode = 0;
     if (is_abbrev(argument, "access"))
@@ -3164,29 +3195,6 @@ ACMD(do_decrypt)
     return;
   }
 
-  if (is_abbrev(argument, "LTG")) {
-    rnum_t parent_rnum = real_host(matrix[PERSONA->in_host].parent);
-    if (parent_rnum < 0 || !(matrix[parent_rnum].type == HOST_LTG || matrix[parent_rnum].type == HOST_PLTG)) {
-      send_to_char("This host isn't connected to an LTG.\r\n", ch);
-    } else {
-      if (_decrypt_host_access(ch, parent_rnum))
-        return;
-    }
-    return;
-  }
-
-  for (struct exit_data *exit = matrix[PERSONA->in_host].exit; exit; exit = exit->next) {
-    rnum_t host_rnum = real_host(exit->host);
-
-    if (host_rnum < 0)
-      continue;
-
-    if (isname(argument, exit->addresses)) {
-      if (_decrypt_host_access(ch, host_rnum))
-        return;
-      return;
-    }
-  }
   send_to_icon(PERSONA, "You can't seem to locate a file, connection, or subsystem named '%s'.\r\n", argument);
 }
 
