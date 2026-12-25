@@ -494,7 +494,8 @@ enum {
 #define PRF_NO_AUTOREADY                       72
 #define PRF_NOROUNDTIME                        73
 #define PRF_MUTE_DOCWAGON_ALERTS               74
-#define PRF_MAX                                75
+#define PRF_REVEALED                           75
+#define PRF_MAX                                76
 
 /* log watch */
 
@@ -2375,7 +2376,9 @@ enum {
 #define CON_PET_CREATE          56
 #define CON_CF_CREATE           57
 #define CON_SUBMERSION          58
-#define CON_MAX                 58
+#define CON_ACTIVITY_EDIT       59
+#define CON_MENUFRAME           60
+#define CON_MAX                 60
 #define IS_VALID_STATE_TO_RECEIVE_COMMS(s) ((s) == CON_PLAYING || ((s) >= CON_PRO_CREATE && (s) <= CON_AMMO_CREATE) || (s) == CON_PGEDIT || ((s) >= CON_DECORATE_VEH && (s) <= CON_ART_CREATE))
 // If you add another state, you need to touch comm.cpp's close_socket and make sure it's reflected there!
 // Also add it to constants's connected_types.
@@ -2769,6 +2772,7 @@ enum {
 #define OBJ_ANNIVERSARY_2025_GIFT          195
 #define OBJ_CHRISTMAS_2025_GIFT            194
 #define OBJ_ANNIVERSARY_2026_GIFT          193
+#define OBJ_CHRISTMAS_2026_GIFT            192
 
 #define OBJ_TITLE_TO_AMERICAR              891
 #define OBJ_TITLE_TO_SCORPION              892

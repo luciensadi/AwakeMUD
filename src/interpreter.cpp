@@ -66,7 +66,6 @@ extern int restrict_mud;
 void echo_on(struct descriptor_data * d);
 void echo_off(struct descriptor_data * d);
 void do_start(struct char_data * ch, bool wipe_skills);
-int special(struct char_data * ch, int cmd, char *arg);
 int isbanned(char *hostname);
 void init_create_vars(struct descriptor_data *d);
 // for olc
@@ -727,7 +726,7 @@ struct command_info cmd_info[] =
     { "gecho"      , POS_DEAD    , do_gecho    , LVL_CONSPIRATOR, 0, BLOCKS_IDLE_REWARD },
     { "give"       , POS_RESTING , do_give     , 0, 0, BLOCKS_IDLE_REWARD },
     { "goto"       , POS_MORTALLYW, do_goto     , LVL_BUILDER, 0, BLOCKS_IDLE_REWARD },
-    { "group"      , POS_RESTING , do_group    , 1, 0, BLOCKS_IDLE_REWARD },
+    { "group"      , POS_MORTALLYW , do_group    , 1, 0, BLOCKS_IDLE_REWARD },
     { "grab"       , POS_RESTING , do_grab     , 0, 0, BLOCKS_IDLE_REWARD },
     { "gridguide"  , POS_RESTING , do_gridguide, 0, 0, BLOCKS_IDLE_REWARD },
 
@@ -738,7 +737,7 @@ struct command_info cmd_info[] =
     { "hcontrol"   , POS_DEAD    , do_hcontrol , LVL_EXECUTIVE, 0, BLOCKS_IDLE_REWARD },
     { "heal"       , POS_SITTING , do_heal     , 0, 0, BLOCKS_IDLE_REWARD },
     { "hedit"      , POS_DEAD    , do_hedit    , LVL_BUILDER, 0, BLOCKS_IDLE_REWARD },
-    { "helpedit"   , POS_DEAD    , do_helpedit , LVL_FIXER, 0, BLOCKS_IDLE_REWARD },
+    { "helpedit"   , POS_DEAD    , do_helpedit , LVL_ADMIN, 0, BLOCKS_IDLE_REWARD },
     { "helpexport" , POS_DEAD    , do_helpexport, LVL_PRESIDENT, 0, BLOCKS_IDLE_REWARD },
     { "hit"        , POS_FIGHTING, do_hit      , 0, SCMD_HIT, BLOCKS_IDLE_REWARD },
     { "highlight"  , POS_DEAD    , do_highlight, 0, 0, ALLOWS_IDLE_REWARD },
@@ -757,6 +756,7 @@ struct command_info cmd_info[] =
     { "icedit"     , POS_DEAD    , do_icedit   , LVL_BUILDER, 0, BLOCKS_IDLE_REWARD },
     { "iclist"     , POS_DEAD    , do_iclist   , LVL_BUILDER, 0, BLOCKS_IDLE_REWARD },
     { "iclone"     , POS_DEAD    , do_iclone   , LVL_BUILDER, 0, BLOCKS_IDLE_REWARD },
+    { "identify"   , POS_RESTING , do_examine  , 0, SCMD_PROBE, ALLOWS_IDLE_REWARD }, // to stop "id item" as shorthand for identify going to the idea log
     { "idea"       , POS_DEAD    , do_gen_write, 0, SCMD_IDEA, ALLOWS_IDLE_REWARD },
     //{ "idelete"  , POS_DEAD    , do_idelete  , LVL_PRESIDENT, 0, BLOCKS_IDLE_REWARD },
     { "iedit"      , POS_DEAD    , do_iedit    , LVL_BUILDER, 0, BLOCKS_IDLE_REWARD },
@@ -1405,6 +1405,7 @@ struct command_info mtx_info[] =
     { "answer", 0, do_comcall, 0, SCMD_ANSWER, BLOCKS_IDLE_REWARD },
     { "asist", 0, do_asist, 0, 0, BLOCKS_IDLE_REWARD },
     { "broadcast", 0, do_broadcast, 0, 0, BLOCKS_IDLE_REWARD },
+    { ",", 0, do_broadcast, 0, 0, BLOCKS_IDLE_REWARD },
     { "bug", 0, do_gen_write, 0, SCMD_BUG, BLOCKS_IDLE_REWARD },
     { "call", 0, do_comcall, 0, SCMD_RING, BLOCKS_IDLE_REWARD },
   //{ "control", 0, do_control, 0, 0, BLOCKS_IDLE_REWARD },     // This is a rigging command?
@@ -1827,7 +1828,8 @@ void command_interpreter(struct char_data * ch, char *argument, const char *tcna
 #endif
     return;
   }
-  if (ch->points.fire[0] > 0 && success_test(GET_WIL(ch), 6) < 1)
+  // can't panic from fire if you're unconscious
+  if (GET_POS(ch) > POS_SLEEPING && GET_CHAR_FIRE_DURATION(ch) > 0 && success_test(GET_WIL(ch), 6) < 1)
   {
     send_to_char("^RThe flames cause you to panic!^n\r\n", ch);
     WAIT_STATE(ch, 1 RL_SEC);
@@ -4182,7 +4184,6 @@ int fix_common_command_fuckups(const char *arg, struct command_info *cmd_info) {
   COMMAND_ALIAS("penalty", "penalties");
   COMMAND_ALIAS("whois", "finger");
   COMMAND_ALIAS("kecho", "kemote");
-  COMMAND_ALIAS("identify", "probe");
 
   // Some otaku conveniences because human language is weird
   COMMAND_ALIAS("form", "forms");

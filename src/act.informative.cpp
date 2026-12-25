@@ -163,11 +163,18 @@ void display_room_desc(struct char_data *ch);
 char *make_desc(struct char_data *ch, struct char_data *i, char *buf, int act, bool dont_capitalize_a_an, size_t buf_size)
 {
   char buf2[MAX_STRING_LENGTH];
+
+  bool can_see_face = victs_wearslot_is_visible(i, ITEM_WEAR_FACE);
+  // If the face is covered by anything, check to see if it's got a high enough conceal to actually block.
+  if (!can_see_face) {
+    can_see_face = !(   (GET_EQ(i, WEAR_HEAD) && GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_HEAD)) > 1)
+                     || (GET_EQ(i, WEAR_FACE) && GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_FACE)) > 1));
+  }
+
   if (!IS_NPC(i)
       && !IS_SENATOR(ch)
       && ch != i
-      && ((GET_EQ(i, WEAR_HEAD) && GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_HEAD)) > 1)
-          || (GET_EQ(i, WEAR_FACE) && GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_FACE)) > 1))
+      && !can_see_face
       && (act == 2
           || success_test(GET_INT(ch) + GET_POWER(ch, ADEPT_IMPROVED_PERCEPT),
                           (GET_EQ(i, WEAR_HEAD) ? GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_HEAD)) : 0) +
@@ -891,7 +898,7 @@ void diag_char_to_char(struct char_data * i, struct char_data * ch)
       bool has_metabolic_arrester = FALSE;
 
       if (AFF_FLAGS(i).IsSet(AFF_STABILIZE)) {
-        send_to_char(ch, "%s'%s stabilized for the moment.\r\n", HSSH(i), !HSSH_SHOULD_PLURAL(i) ? "re" : "s");
+        send_to_char(ch, "%s'%s stabilized for the moment.\r\n", capitalize(HSSH(i)), !HSSH_SHOULD_PLURAL(i) ? "re" : "s");
         return;
       }
 
@@ -963,25 +970,6 @@ void look_at_char(struct char_data * i, struct char_data * ch, const char *used_
   float height;
   struct obj_data *tmp_obj;
 
-#ifdef USE_JANKY_EQUIPMENT_CONCEAL_SYSTEM
-  if (((GET_EQ(i, WEAR_HEAD) && GET_OBJ_VAL(GET_EQ(i, WEAR_HEAD), 7) > 1) ||
-       (GET_EQ(i, WEAR_FACE) && GET_OBJ_VAL(GET_EQ(i, WEAR_FACE), 7) > 1)) &&
-      success_test(GET_INT(ch) + GET_POWER(ch, ADEPT_IMPROVED_PERCEPT),
-                   (GET_EQ(i, WEAR_HEAD) ? GET_OBJ_VAL(GET_EQ(i, WEAR_HEAD), 7) : 0) +
-                   (GET_EQ(i, WEAR_FACE) ? GET_OBJ_VAL(GET_EQ(i, WEAR_FACE), 7) : 0)) < 1)
-  {
-    if (GET_EQ(i, WEAR_HEAD))
-      send_to_char(ch, GET_EQ(i, WEAR_HEAD)->text.look_desc);
-    else if (GET_EQ(i, WEAR_FACE))
-      send_to_char(ch, GET_EQ(i, WEAR_FACE)->text.look_desc);
-    if (GET_EQ(i, WEAR_ABOUT))
-      send_to_char(ch, GET_EQ(i, WEAR_ABOUT)->text.look_desc);
-    else if (GET_EQ(i, WEAR_BODY))
-      send_to_char(ch, GET_EQ(i, WEAR_BODY)->text.look_desc);
-    else if (GET_EQ(i, WEAR_UNDER))
-      send_to_char(ch, GET_EQ(i, WEAR_UNDER)->text.look_desc);
-  } else
-#endif
   {
     if (i->player.physical_text.look_desc)
       send_to_char(i->player.physical_text.look_desc, ch);
@@ -1053,7 +1041,7 @@ void look_at_char(struct char_data * i, struct char_data * ch, const char *used_
         send_to_char(ch, "%s %s dual.\r\n", CAP(HSSH(i)), ISARE(i));
     }
   }
-  if (!IS_NPC(i) && GET_LEVEL(ch) > LVL_MORTAL && i->player.background)
+  if (!IS_NPC(i) && i->player.background && ((PRF_FLAGGED(i, PRF_HIRED) && PRF_FLAGGED(ch, PRF_QUESTOR)) || (GET_LEVEL(ch) > LVL_MORTAL)))
     send_to_char(ch, "\r\n^cBackground:^n\r\n%s\r\n", i->player.background);
   found = FALSE;
   for (j = 0; !found && j < NUM_WEARS; j++)
@@ -1093,7 +1081,7 @@ void look_at_char(struct char_data * i, struct char_data * ch, const char *used_
         if (   (j == WEAR_BODY || j == WEAR_LARM || j == WEAR_RARM || j == WEAR_WAIST)
             && GET_EQ(i, WEAR_ABOUT)) 
         {
-          if (success_test(GET_INT(ch) + GET_POWER(ch, ADEPT_IMPROVED_PERCEPT), 4 + GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_ABOUT))) >= 2) {
+          if (PRF_FLAGGED(i, PRF_REVEALED) || (success_test(GET_INT(ch) + GET_POWER(ch, ADEPT_IMPROVED_PERCEPT), 4 + GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_ABOUT))) >= 2)) {
             send_to_char(where[j], ch);
             show_obj_to_char(eq, ch, SHOW_MODE_SOMEONE_ELSES_EQUIPMENT);
           }
@@ -1102,9 +1090,9 @@ void look_at_char(struct char_data * i, struct char_data * ch, const char *used_
         
         // Under-armor slot is hidden by about and body slots unless you pass a check.
         if (j == WEAR_UNDER && (GET_EQ(i, WEAR_ABOUT) || GET_EQ(i, WEAR_BODY))) {
-          if (success_test(GET_INT(ch) + GET_POWER(ch, ADEPT_IMPROVED_PERCEPT), 6 +
+          if (PRF_FLAGGED(i, PRF_REVEALED) || (success_test(GET_INT(ch) + GET_POWER(ch, ADEPT_IMPROVED_PERCEPT), 6 +
                            (GET_EQ(i, WEAR_ABOUT) ? GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_ABOUT)) : 0) +
-                           (GET_EQ(i, WEAR_BODY) ? GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_BODY)) : 0)) >= 2) {
+                           (GET_EQ(i, WEAR_BODY) ? GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_BODY)) : 0)) >= 2)) {
             send_to_char(where[j], ch);
             show_obj_to_char(eq, ch, SHOW_MODE_SOMEONE_ELSES_EQUIPMENT);
           }
@@ -1113,7 +1101,7 @@ void look_at_char(struct char_data * i, struct char_data * ch, const char *used_
         
         // Legs are hidden by about unless you pass a check.
         if (j == WEAR_LEGS && GET_EQ(i, WEAR_ABOUT)) {
-          if (success_test(GET_INT(ch) + GET_POWER(ch, ADEPT_IMPROVED_PERCEPT), 2 + GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_ABOUT))) >= 2) {
+          if (PRF_FLAGGED(i, PRF_REVEALED) || (success_test(GET_INT(ch) + GET_POWER(ch, ADEPT_IMPROVED_PERCEPT), 2 + GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_ABOUT))) >= 2)) {
             send_to_char(where[j], ch);
             show_obj_to_char(eq, ch, SHOW_MODE_SOMEONE_ELSES_EQUIPMENT);
           }
@@ -1122,9 +1110,9 @@ void look_at_char(struct char_data * i, struct char_data * ch, const char *used_
         
         // Ankle slots are hidden by about and legs unless passing a check.
         if ((j == WEAR_RANKLE || j == WEAR_LANKLE) && (GET_EQ(i, WEAR_ABOUT) || GET_EQ(i, WEAR_LEGS))) {
-          if (success_test(GET_INT(ch) + GET_POWER(ch, ADEPT_IMPROVED_PERCEPT), 5 +
+          if (PRF_FLAGGED(i, PRF_REVEALED) || (success_test(GET_INT(ch) + GET_POWER(ch, ADEPT_IMPROVED_PERCEPT), 5 +
                            (GET_EQ(i, WEAR_ABOUT) ? GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_ABOUT)) : 0) +
-                           (GET_EQ(i, WEAR_LEGS) ? GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_LEGS)) : 0)) >= 2) {
+                           (GET_EQ(i, WEAR_LEGS) ? GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_LEGS)) : 0)) >= 2)) {
             send_to_char(where[j], ch);
             show_obj_to_char(eq, ch, SHOW_MODE_SOMEONE_ELSES_EQUIPMENT);
           }
@@ -1182,12 +1170,12 @@ void look_at_char(struct char_data * i, struct char_data * ch, const char *used_
         break;
       // BUF2 is VISIBLE, buf is hidden
       case CYB_DATAJACK:
-        if (!GET_EQ(i, WEAR_HEAD) && !GET_CYBERWARE_FLAGS(tmp_obj)) {
+        if (victs_wearslot_is_visible(i, ITEM_WEAR_HEAD) && !GET_CYBERWARE_FLAGS(tmp_obj)) {
           ware_is_internal = FALSE;
         }
         break;
       case CYB_CHIPJACK:
-        if (!GET_EQ(i, WEAR_HEAD)) {
+        if (victs_wearslot_is_visible(i, ITEM_WEAR_HEAD)) {
           ware_is_internal = FALSE;
         }
         break;
@@ -1196,8 +1184,16 @@ void look_at_char(struct char_data * i, struct char_data * ch, const char *used_
         ware_is_internal = FALSE;
         break;
       case CYB_EYES:
-        if (!ch_can_see_all_ware && (GET_EQ(i, WEAR_EYES) || (GET_EQ(i, WEAR_HEAD) && GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_HEAD)) > 1)))
-          continue;
+        // Check if a non-sheer item is covering the eyes (could be an eye slot or head slot)
+        if (!ch_can_see_all_ware && !victs_wearslot_is_visible(i, ITEM_WEAR_EYES)) {
+          // If it's directly on the eyes, bail out
+          if (GET_EQ(i, WEAR_EYES))
+            continue;
+          
+          // If it's on the head and has a 2+ conceal rating, bail out
+          if (GET_EQ(i, WEAR_HEAD) && GET_WORN_CONCEAL_RATING(GET_EQ(i, WEAR_HEAD)) > 1)
+            continue;
+        }
 
         ware_is_internal = FALSE;
 
@@ -1211,7 +1207,15 @@ void look_at_char(struct char_data * i, struct char_data * ch, const char *used_
                || IS_SET(GET_CYBERWARE_FLAGS(tmp_obj), EYE_OPTMAG3))
               && success_test(GET_INT(ch), 9) > 0)
           {
-            strlcat(visible_ware, "Optical Magnification\r\n", sizeof(visible_ware));
+            // If a player has spent karma on a restring, let them keep it but concat (Optical Magnification) at the end
+            if (tmp_obj->restring) {
+              char displayed_ware[MAX_STRING_LENGTH] = {0};
+
+              snprintf(displayed_ware, sizeof(displayed_ware), "%s^N (Optical Magnification)\r\n",tmp_obj->restring);
+              strlcat(visible_ware, displayed_ware, sizeof(visible_ware));
+            } else {
+              strlcat(visible_ware, "Optical Magnification\r\n", sizeof(visible_ware));
+            }
             continue;
           }
         }
@@ -7403,7 +7407,7 @@ ACMD(do_position)
   if (veh) {    
     DELETE_ARRAY_IF_EXTANT(GET_VEH_DEFPOS(veh));
     GET_VEH_DEFPOS(veh) = str_dup(argument);
-    send_to_char(ch, "Position set. Your vehicle will appear as '(your vehicle) %s.^n'\r\n", GET_VEH_DEFPOS(veh));
+    send_to_char(ch, "Position set. Your vehicle will appear as '(your vehicle) %s^n'\r\n", GET_VEH_DEFPOS(veh));
   } else {
     FAILURE_CASE(DEFPOS_OVERRIDDEN(ch), "Your position is being overridden by a current activity; use POSITION to see what it is. You'll have to stop doing that for your custom position to be visible.");
     
@@ -8492,7 +8496,7 @@ ACMD(do_count) {
   if (!str_cmp(argument, "all")) {
     send_to_char("Counting all of your character's stuff across the game...\r\n", ch);
     crapcount_target(ch, ch);
-    send_to_char("\r\nIf this seems high, note that each individual pocket secretary mail is an item. Deleting old mail etc will help.\r\n", ch);
+    send_to_char("\r\nIf this seems high, note that each individual pocket secretary note is an item. Deleting some will help.\r\n", ch);
     return;
   }
 
@@ -8606,7 +8610,7 @@ ACMD(do_count) {
     }
   }
 
-  send_to_char("\r\nIf any of this seems high, note that each individual pocket secretary mail is an item. Deleting old mail etc will help.\r\n", ch);
+  send_to_char("\r\nIf any of this seems high, note that each individual pocket secretary note is an item. Deleting some etc will help.\r\n", ch);
 }
 
 void write_gsgp_file(int player_count, const char *path) {

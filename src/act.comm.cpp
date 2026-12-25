@@ -688,17 +688,17 @@ struct obj_data *find_radio(struct char_data *ch, bool *is_cyberware, bool *is_v
 
   // If you're a decker, we can just check you have a radio installed in your deck
   if (ch->persona && ch->persona->decker && ch->persona->decker->deck) {
-    for (struct obj_data *soft = ch->persona->decker->deck->contains; soft; soft = soft->next_content) {
-      if (GET_OBJ_TYPE(soft) != ITEM_PART || GET_PART_TYPE(soft) != PART_RADIO) continue;
+    for (struct obj_data *part = ch->persona->decker->deck->contains; part; part = part->next_content) {
+      if (GET_OBJ_TYPE(part) != ITEM_PART || GET_PART_TYPE(part) != PART_RADIO) continue;
 
       // Now check they have the program installed
-      for (struct obj_data *active = ch->persona->decker->software; active; active = active->next_content) {
-        if (GET_PROGRAM_TYPE(active) != SOFT_RADIO) continue;
-        if (must_be_on && GET_PART_RADIO_FREQ(active) == 0) continue;
-        if (GET_PROGRAM_RATING(active) > GET_PART_RATING(soft)) continue;
+      for (struct obj_data *soft = ch->persona->decker->software; soft; soft = soft->next_content) {
+        if (GET_PROGRAM_TYPE(soft) != SOFT_RADIO) continue;
+        if (must_be_on && GET_PART_RADIO_FREQ(part) == 0) continue;
+        if (GET_PROGRAM_RATING(soft) > GET_PART_RATING(part)) continue;
         
         *is_matrix = TRUE;
-        return soft;
+        return part;
       }
     }
   }
@@ -768,13 +768,17 @@ ACMD(do_radio)
   bool cyberware = FALSE, vehicle = FALSE, matrix = FALSE;
 
   radio = find_radio(ch, &cyberware, &vehicle, &matrix);
-  if (PLR_FLAGGED(ch, PLR_MATRIX) && !matrix && !IS_OTAKU(ch)) {
-    if (IS_OTAKU(ch) && !cyberware) {
-      send_to_char("You can't access the radio frequencies without a radio complex form, and a cyber radio.\r\n", ch);
-      return;
-    } else if (!matrix) {
-      send_to_char("You can't access the radio frequencies without a radio link.\r\n", ch);
-      return;
+  if (PLR_FLAGGED(ch, PLR_MATRIX)) {
+    if (IS_OTAKU(ch)) {
+      if (!cyberware) {
+        send_to_char("You can't access the radio frequencies without a radio complex form, and a cyber radio.\r\n", ch);
+        return;
+      }
+    } else {
+      if (!matrix) {
+        send_to_char("You can't access the radio frequencies without a radio link.\r\n", ch);
+        return;
+      }
     }
   }
 
@@ -940,9 +944,18 @@ ACMD(do_broadcast)
   }
 
   radio = find_radio(ch, &cyberware, &vehicle, &matrix);
-  if (PLR_FLAGGED(ch, PLR_MATRIX) && !matrix) {
-    send_to_char("You can't access the radio frequencies without a radio link.\r\n", ch);
-    return;
+  if (PLR_FLAGGED(ch, PLR_MATRIX)) {
+    if (IS_OTAKU(ch)) {
+      if (!cyberware) {
+        send_to_char("You can't access the radio frequencies without a radio complex form, and a cyber radio.\r\n", ch);
+        return;
+      }
+    } else {
+      if (!matrix) {
+        send_to_char("You can't access the radio frequencies without a radio link.\r\n", ch);
+        return;
+      }
+    }
   }
 
   if (IS_NPC(ch) || IS_SENATOR(ch)) {
@@ -1050,7 +1063,6 @@ ACMD(do_broadcast)
     for (d = descriptor_list; d; d = d->next) {
       if (d != ch->desc && d->character && 
           (IS_VALID_STATE_TO_RECEIVE_COMMS(d->connected) && !(d->connected != CON_PLAYING && PRF_FLAGGED(d->character, PRF_MENUGAG)))
-          && !PLR_FLAGGED(d->character, PLR_MATRIX)
           && !IS_PROJECT(d->character) &&
           !ROOM_FLAGGED(get_ch_in_room(d->character), ROOM_SOUNDPROOF) &&
           !ROOM_FLAGGED(get_ch_in_room(d->character), ROOM_BFS_MARK))

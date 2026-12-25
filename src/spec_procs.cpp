@@ -1966,7 +1966,7 @@ SPECIAL(car_dealer)
     add_veh_to_map(newveh);
     save_single_vehicle(newveh);
     return TRUE;
-  } else if (CMD_IS("probe") || CMD_IS("info")) {
+  } else if (CMD_IS("probe")) {
     argument = one_argument(argument, buf);
     if (!(veh = get_veh_list(buf, world[car_room].vehicles, ch))) {
       // Bail out so standard probe can kick in.
@@ -1974,6 +1974,15 @@ SPECIAL(car_dealer)
     }
     send_to_char(ch, "^yProbing shopkeeper's ^n%s^y...^n\r\n", GET_VEH_NAME(veh));
     do_probe_veh(ch, veh);
+    return TRUE;
+  } else if (CMD_IS("info")) {
+    argument = one_argument(argument, buf);
+    if (!(veh = get_veh_list(buf, world[car_room].vehicles, ch))) {
+      // Bail out so standard info can kick in.
+      return FALSE;
+    }
+    send_to_char(ch, "^yThe salesperson points you towards ^n%s^y...^n\r\n\r\n", GET_VEH_NAME(veh));
+    send_to_char(GET_VEH_DESC(veh), ch);
     return TRUE;
   } else if (CMD_IS("value") || CMD_IS("sell")) {
     argument = one_argument(argument, buf);
@@ -3602,6 +3611,7 @@ SPECIAL(bank)
     return TRUE;
   }
 
+  one_argument(argument, buf);
   if (CMD_IS("balance")) {
     if (GET_BANK(ch) > 0)
       send_to_char(ch, "Your balance across your various numbered accounts and aliases is %ld nuyen, and you're carrying %d in cash.\r\n", GET_BANK(ch), GET_NUYEN(ch));
@@ -3613,12 +3623,17 @@ SPECIAL(bank)
   }
 
   else if (CMD_IS("deposit")) {
-    if ((amount = atoi(argument)) <= 0 && str_cmp(buf, "all")) {
+    if ((amount = atoi(buf)) <= 0 && str_cmp(buf, "all")) {
       send_to_char("How much do you want to deposit?\r\n", ch);
       return 1;
     }
-    if (!str_cmp(buf, "all") || GET_NUYEN(ch) < amount)
+    if (!str_cmp(buf, "all") || GET_NUYEN(ch) < amount) {
       amount = GET_NUYEN(ch);
+      if (amount == 0) {
+        send_to_char("You don't have any nuyen on hand to deposit.\r\n", ch);
+        return 1;
+      }
+    }
 
     // Raw amounts-- we don't care about transfering money around like this.
     GET_NUYEN_RAW(ch) -= amount;
@@ -3630,12 +3645,17 @@ SPECIAL(bank)
   }
 
   else if (CMD_IS("withdraw")) {
-    if ((amount = atoi(argument)) <= 0 && str_cmp(buf, "all")) {
+    if ((amount = atoi(buf)) <= 0 && str_cmp(buf, "all")) {
       send_to_char("How much do you want to withdraw?\r\n", ch);
       return 1;
     }
-    if (!str_cmp(buf, "all") || GET_BANK(ch) < amount)
+    if (!str_cmp(buf, "all") || GET_BANK(ch) < amount) {
       amount = GET_BANK(ch);
+      if (amount == 0) {
+        send_to_char("You don't have any nuyen in your accounts to withdraw.\r\n", ch);
+        return 1;
+      } 
+    }
 
     // Raw amounts-- we don't care about transfering money around like this.
     GET_NUYEN_RAW(ch) += amount;
@@ -4291,9 +4311,9 @@ void process_auth_room(struct char_data *ch) {
     int amount = ((int) GET_NUYEN(ch) / 5000) * 5000;
     add_cash_to_housing_card(ch, amount, FALSE);
     send_to_char(ch, "You receive a housing card with your remaining %d nuyen on it.\r\n", amount);
-    // Clear the rest, it can't be kept.
-    GET_NUYEN_RAW(ch) = 0;
   }
+  // Clear the rest, it can't be kept.
+  GET_NUYEN_RAW(ch) = 0;
 
   if (GET_BANK(ch)) {
     mudlog_vfprintf(ch, LOG_SYSLOG, "SYSERR: %s (%ld) ended up with %d banked nuyen after chargen.", GET_CHAR_NAME(ch), GET_IDNUM(ch), GET_BANK(ch));
@@ -4301,8 +4321,8 @@ void process_auth_room(struct char_data *ch) {
       int amount = ((int) GET_BANK(ch) / 5000) * 5000;
       add_cash_to_housing_card(ch, amount, FALSE);
       send_to_char(ch, "You receive a housing card with your remaining %d banked nuyen on it.\r\n", amount);
-      GET_BANK_RAW(ch) = 0;
     }
+    GET_BANK_RAW(ch) = 0;
   }
 
   char_from_room(ch);

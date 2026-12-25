@@ -1383,14 +1383,13 @@ void shop_buy(char *arg, size_t arg_len, struct char_data *ch, struct char_data 
     }
 
     // If they have a pre-existing order, just bump up the quantity and update the order time.
+    // But only if that order hasn't already arrived.
     struct shop_order_data *order = shop_table[shop_nr].order;
     for (; order; order = order->next)
-      if (order->player == GET_IDNUM(ch) && order->item == sell->vnum)
+      if (order->player == GET_IDNUM(ch) && order->item == sell->vnum && order->timeavail > time(0))
         break;
 
     if (order) {
-      if (order->timeavail < time(0))
-        order->timeavail = time(0);
       order->number += buynum;
       order->timeavail = order->timeavail + (int)(SECS_PER_MUD_DAY * totaltime);
     } else {
@@ -2089,7 +2088,7 @@ void shop_info(char *arg, struct char_data *ch, struct char_data *keeper, vnum_t
         if (GET_OBJ_VAL(obj, 9) > 0)
           strlcat(buf, " and ", sizeof(buf));
       }
-      if (GET_OBJ_VAL(obj, 9) > 0 && (real_obj = real_object(GET_OBJ_VAL(obj, 9))) > 9) {
+      if (GET_OBJ_VAL(obj, 9) > 0 && (real_obj = real_object(GET_OBJ_VAL(obj, 9))) > 0) {
         strlcat(buf, obj_proto[real_obj].text.name, sizeof(buf));
       }
       snprintf(ENDOF(buf), sizeof(buf) - strlen(buf), ". It can hold a maximum of %d rounds.", GET_OBJ_VAL(obj, 5));
@@ -2496,8 +2495,13 @@ void shop_rec(char *arg, struct char_data *ch, struct char_data *keeper, vnum_t 
 		return;
 	}
   for (struct shop_order_data *order = shop_table[shop_nr].order; order; order = order->next) {
-    if (order->player == GET_IDNUM(ch) && order->timeavail < time(0) && !--number)
+    if (order->player == GET_IDNUM(ch) && !--number)
     {
+      if (order->timeavail > time(0)) {
+          snprintf(buf, sizeof(buf), "%s That order hasn't arrived yet.", GET_CHAR_NAME(ch));
+          do_say(keeper, buf, cmd_say, SCMD_SAYTO);
+          return;
+      }
       struct obj_data *obj = read_object(order->item, VIRTUAL, OBJ_LOAD_REASON_SHOP_RECEIVE), *cred = get_first_credstick(ch, "credstick");
       if (!cred && shop_table[shop_nr].type == SHOP_LEGAL) {
         if (access_level(ch, LVL_ADMIN)) {
@@ -2549,9 +2553,15 @@ void shop_cancel(char *arg, struct char_data *ch, struct char_data *keeper, vnum
           int repayment_amount = total_prepayment - (total_prepayment / PREORDER_RESTOCKING_FEE_DIVISOR);
           if (repayment_amount > 0) {
             // In this instance, we do a raw refund, then decrement the shop purchase amount.
-            GET_NUYEN_RAW(ch) += repayment_amount;
+            if (!shop_table[shop_nr].type == SHOP_LEGAL) {
+              GET_NUYEN_RAW(ch) += repayment_amount;
+              act("$n hands $N some nuyen.", FALSE, keeper, 0, ch, TO_ROOM);
+            } else {
+              // If we're dealing with a legal, credsticks only shop, the refund goes directly to the bank.
+              GET_BANK_RAW(ch) += repayment_amount;
+              act("$n arragnes a bank refund for $N.", FALSE, keeper, 0, ch, TO_ROOM);
+            }
             GET_NUYEN_INCOME_THIS_PLAY_SESSION(ch, NUYEN_OUTFLOW_SHOP_PURCHASES) -= repayment_amount;
-            act("$n hands $N some nuyen.", FALSE, keeper, 0, ch, TO_ROOM);
           }
         }
 

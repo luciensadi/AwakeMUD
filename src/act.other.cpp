@@ -82,6 +82,7 @@ extern void check_quest_destroy(struct char_data *ch, struct obj_data *obj);
 extern int get_docwagon_faux_id(struct char_data *ch);
 extern unsigned int get_johnson_overall_max_rep(struct char_data *johnson);
 extern unsigned int get_johnson_overall_min_rep(struct char_data *johnson);
+extern void set_combat_pools(struct char_data *ch, int dodge, int soak, int offense, bool message);
 
 extern bool restring_with_args(struct char_data *ch, char *argument, bool using_sysp);
 
@@ -950,6 +951,63 @@ ACMD(do_gen_write)
   if (subcmd == SCMD_TYPO) {
     FAILURE_CASE((str_str(argument, "chernobyl") || str_str(argument, "chornobyl")), "Thanks for the report, but we use the Ukrainian spelling of Chornobyl here.");
     FAILURE_CASE((str_str(argument, "produccion")), "Thanks for the report, but Meridional is an Andalusian company, so the Spanish is intended.");
+    FAILURE_CASE((str_str(argument, "cetheral")), "Thanks for the report, but cetheral is a Sperethiel word describing a rare pearly, iridescent skin color unique to elves.");
+    FAILURE_CASE((str_str(argument, "thru")), "Thanks for the report, but Thru is just an informal, simplified spelling of through. Please clarify further in a follow-up report if the word incidentally contains thru within it.");
+    FAILURE_CASE((str_str(argument, "favour")), "Thanks for the report, but Favour is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "favourable")), "Thanks for the report, but Favourable is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "flavour")), "Thanks for the report, but Flavour is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "flavourful")), "Thanks for the report, but Flavourful is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "armour")), "Thanks for the report, but Armour is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "armoured")), "Thanks for the report, but Armoured is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "colour")), "Thanks for the report, but Colour is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "coloured")), "Thanks for the report, but Coloured is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "colourful")), "Thanks for the report, but Colourful is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "colourfully")), "Thanks for the report, but Colourfully is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "honour")), "Thanks for the report, but Honour is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "honourable")), "Thanks for the report, but Honourable is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "honourably")), "Thanks for the report, but Honourably is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "humour")), "Thanks for the report, but Humour is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "humouring")), "Thanks for the report, but Humouring is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "labour")), "Thanks for the report, but Labour is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "labouring")), "Thanks for the report, but Labouring is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "neighbour")), "Thanks for the report, but Neighbour is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "neighbourly")), "Thanks for the report, but Neighbourly is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "neighbouring")), "Thanks for the report, but Neighbouring is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "centre")), "Thanks for the report, but Centre is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "centred")), "Thanks for the report, but Centred is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "metre")), "Thanks for the report, but Metre is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "fibre")), "Thanks for the report, but Fibre is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "theatre")), "Thanks for the report, but Theatre is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "organise")), "Thanks for the report, but Organise is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "organised")), "Thanks for the report, but Organised is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "organising")), "Thanks for the report, but Organising is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "recognise")), "Thanks for the report, but Recognise is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "recognised")), "Thanks for the report, but Recognised is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "recognising")), "Thanks for the report, but Recognising is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "travelled")), "Thanks for the report, but Travelled is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "travelling")), "Thanks for the report, but Travelling is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "cancelled")), "Thanks for the report, but Cancelled is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "cancelling")), "Thanks for the report, but Cancelling is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "modelled")), "Thanks for the report, but Modelled is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "modelling")), "Thanks for the report, but Modelling is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "moreso")), "Thanks for the report, but Moreso is informal American English, not all of us are British.");
+    FAILURE_CASE((str_str(argument, "analyse")), "Thanks for the report, but Analyse is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "analysed")), "Thanks for the report, but Analysed is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "analysing")), "Thanks for the report, but Analysing is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "apologise")), "Thanks for the report, but Apologise is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "apologised")), "Thanks for the report, but Apologised is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "apologising")), "Thanks for the report, but Apologise is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "enrol")), "Thanks for the report, but Enrol is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "enrolment")), "Thanks for the report, but Enrolment is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "learnt")), "Thanks for the report, but Learnt is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "spelt")), "Thanks for the report, but Spelt is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "burnt")), "Thanks for the report, but Burnt is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "dreamt")), "Thanks for the report, but Dreamt is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "aluminium")), "Thanks for the report, but Aluminium is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "defence")), "Thanks for the report, but Defence is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "jewellery")), "Thanks for the report, but Jewellery is simply British English, not all of us are Americans.");
+    FAILURE_CASE((str_str(argument, "conveyer")), "Thanks for the report, but Conveyer is an acceptable variant spelling of Conveyor.");
+    FAILURE_CASE((str_str(argument, "floorplan")), "Thanks for the report, but Floorplan is an informal English compound word.");
   }
 
   mudlog_vfprintf(ch, LOG_MISCLOG, "%s %s: %s",
@@ -1236,7 +1294,9 @@ const char *tog_messages[][2] = {
                             {"You will now see roundtime messages for your actions.\r\n",
                              "You will no longer see roundtime messages for your actions.\r\n"},
                             {"You will now see DocWagon alerts from other players' receivers.\r\n",
-                             "You will no longer see DocWagon alerts from other players' receivers.\r\n",}
+                             "You will no longer see DocWagon alerts from other players' receivers.\r\n",},
+                            {"Your gear will now be hidden when concealment checks are not passed.\r\n",
+                             "Your gear will now always show even when concealment checks would pass.\r\n"}
                           };
 
 ACMD(do_toggle)
@@ -1537,6 +1597,9 @@ ACMD(do_toggle)
     } else if (is_abbrev(argument, "mute docwagon alerts")) {
       result = PRF_TOG_CHK(ch, PRF_MUTE_DOCWAGON_ALERTS);
       mode = 55;
+    } else if (is_abbrev(argument, "show covered gear") || is_abbrev(argument, "covered gear")) {
+      result = PRF_TOG_CHK(ch, PRF_REVEALED);
+      mode = 56;
     } else if (is_abbrev(argument, "alphabetize parts") || is_abbrev(argument, "alphabetize programs") || is_abbrev(argument, "alphabetize deckbuilding")) {
       // don't @ me about using a PLR flag for a PRF, it's just really convenient because it's already set to 1 for everyone who exists.
       if (PLR_FLAGGED(ch, PLR_DEALPHABETIZE_DECKBUILDING)) {
@@ -4445,9 +4508,13 @@ ACMD(do_dice)
   if (*buf1 && atoi(buf1)) {
     tn = MAX(2, atoi(buf1));
     snprintf(ENDOF(buf), sizeof(buf) - strlen(buf), "against a TN of %d ", tn);
+  } else if (remainder && *remainder) {
+    snprintf(buf1 + strlen(buf1), sizeof(buf1) - strlen(buf1), " %s", remainder);
+    remainder = buf1;
   } else {
     remainder = buf1;
   }
+
   if (dice <= 0) {
     send_to_char("You have to roll at least 1 die.\r\n", ch);
   } else if (dice >= 100) {
@@ -4599,10 +4666,7 @@ extern ACMD_DECLARE(do_pool);
 
 ACMD(do_cpool)
 {
-  extern int get_skill_num_in_use_for_weapons(struct char_data *ch);
-  extern int get_skill_dice_in_use_for_weapons(struct char_data *ch);
-
-  int dodge = 0, bod = 0, off = 0, total = GET_COMBAT_POOL(ch);
+  int dodge = 0, soak = 0, offense = 0;
 
   if (!*argument) {
     do_pool(ch, argument, 0, 0);
@@ -4617,52 +4681,20 @@ ACMD(do_cpool)
   }
 
   half_chop(buf, argument, arg, sizeof(arg));
-  bod = atoi(argument);
-  off = atoi(arg);
+  soak = atoi(argument);
+  offense = atoi(arg);
 
-  if (dodge > 0 && IS_ASTRAL(ch)) {
-    send_to_char("Astral characters have no need to dodge anything, so your dice have been re-allocated to Body.\r\n", ch);
-    bod += dodge;
-    dodge = 0;
-  }
-
-  if (dodge < 0 || bod < 0 || off < 0) {
+  if (dodge < 0 || soak < 0 || offense < 0) {
     send_to_char("Combat pool values cannot be negative!\r\n", ch);
     return;
   }
 
-  total -= ch->real_abils.defense_pool = GET_DODGE(ch) = MIN(dodge, total);
-  total -= ch->real_abils.body_pool = GET_BODY_POOL(ch) = MIN(bod, total);
+  // Store uncapped values to support dynamic scenarios (weap swaps, temp buffs)
+  ch->real_abils.defense_pool = dodge;
+  ch->real_abils.body_pool = soak;
+  ch->real_abils.offense_pool = offense;
 
-  int skill_num = get_skill_num_in_use_for_weapons(ch);
-  int skill_dice = get_skill_dice_in_use_for_weapons(ch);
-
-  if (GET_CHIPJACKED_SKILL(ch, skill_num)) {
-    skill_dice = 0;
-    if (off > 0) {
-      send_to_char("You're using an activesoft, so you can't allocate any dice to your offense pool.\r\n", ch);
-      off = 0;
-    }
-  }
-
-  if (off > skill_dice) {
-    send_to_char(ch, "You're not skilled enough with %s, so your offense pool is capped at %d.\r\n", skills[skill_num].name, skill_dice);
-    off = skill_dice;
-  }
-
-  total -= ch->real_abils.offense_pool = GET_OFFENSE(ch) = MIN(total, off);
-  if (total > 0) {
-    if (IS_ASTRAL(ch)) {
-      GET_DODGE(ch) += total;
-      send_to_char(ch, "Putting the %d remaining dice in your ranged-attack dodging pool.\r\n", total);
-    } else {
-      GET_BODY_POOL(ch) += total;
-      send_to_char(ch, "Putting the %d remaining dice in your body pool.\r\n", total);
-    }
-  }
-
-  send_to_char(ch, "Pools set as: Ranged Dodge: %d, Damage Soak: %d, Offense: %d\r\n", GET_DODGE(ch), GET_BODY_POOL(ch), GET_OFFENSE(ch));
-  SendGMCPCharPools(ch);
+  set_combat_pools(ch, dodge, soak, offense, TRUE);
 
 #ifdef APPLY_DELAY_ON_POOL_CHANGE_IN_COMBAT
   // If they're in combat, add a delay to lessen the pool-shoot-pool cheese strat.
@@ -4688,8 +4720,6 @@ ACMD(do_spool)
     send_to_char("Syntax: ^WSPOOL <casting> <drain> <defence>^n, where each value is a number. Ex: SPOOL 1 5 4\r\n", ch);
     return;
   }
-
-  FAILURE_CASE_PRINTF(cast > GET_SKILL(ch, SKILL_SORCERY), "You can't allocate more than %d dice to your casting pool (limited by Sorcery skill).", GET_SKILL(ch, SKILL_SORCERY));
 
   half_chop(buf, argument, arg, sizeof(arg));
   drain = atoi(argument);

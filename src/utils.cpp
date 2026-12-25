@@ -638,7 +638,7 @@ int modify_target_rbuf_raw(struct char_data *ch, char *rbuf, size_t rbuf_len, in
     buf_mod(rbuf, rbuf_len, "Acid", 4);
     WRITEOUT_MSG("Being Melted by Acid", 4);
   }
-  if (ch->points.fire[0] > 0)
+  if (GET_CHAR_FIRE_DURATION(ch) > 0)
   {
     base_target += 4;
     buf_mod(rbuf, rbuf_len, "OnFire", 4);
@@ -2906,7 +2906,7 @@ struct obj_data *find_workshop(struct char_data *ch, int type)
     return ch->in_room->best_workshop[type];
   }
 
-  if (ch->in_veh) {
+  else if (ch->in_veh) {
     // Iterate through vehicle's contents and find the best candidate.
     for (struct obj_data *o = ch->in_veh->contents; o; o = o->next_content)
     {
@@ -2920,15 +2920,23 @@ struct obj_data *find_workshop(struct char_data *ch, int type)
           // Jackpot! Facilities are the best option, so we can terminate early and return this item.
           return o;
         }
-        else if (GET_WORKSHOP_GRADE(o) == TYPE_WORKSHOP && GET_WORKSHOP_IS_SETUP(o))
+        else if (GET_WORKSHOP_GRADE(o) == TYPE_WORKSHOP && GET_WORKSHOP_IS_SETUP(o)) {
+          // It's a workshop, so keep iterating in case there's a facility (slim chance, but why not)
           workshop = o;
-        // If we got here, it's either a kit, or a workshop that's not set up.
+          continue;
+        }
+        // If we got here, it's either a kit, or an invalid workshop (wrong type, not set up). Do nothing.
       }
     }
+
+    // Return workshop (which is NULL if no workshop was found).
+    return workshop;
   }
 
-  // Return workshop (which is NULL if no workshop was found).
-  return workshop;
+  else {
+    mudlog_vfprintf(ch, LOG_SYSLOG, "SYSERR: %s is looking for a workshop, but is neither in a vehicle nor room!", GET_CHAR_NAME(ch));
+    return nullptr;
+  }
 }
 #undef IS_KIT
 
@@ -9937,4 +9945,91 @@ bool ch_is_blocked_by_apartment_restrictions(struct char_data *ch, bool send_mes
     send_to_char(ch, "You must be the owner or a registered guest to do that here.\r\n");
   
   return true;
+}
+
+// Returns the skill idx, or -1 for no match.
+int skill_name_to_idx(const char *skill_name, bool test_abbreviations) {
+  for (int idx = 0; idx < MAX_SKILLS; idx++) {
+    if ((idx == SKILL_UNARMED_COMBAT && !str_cmp("unarmed combat", skill_name)) || !str_cmp(skills[idx].name, skill_name))
+      return idx;
+  }
+
+  if (test_abbreviations) {
+    for (int idx = 0; idx < MAX_SKILLS; idx++) {
+      if ((idx == SKILL_UNARMED_COMBAT && is_abbrev(skill_name, "unarmed combat")) || is_abbrev(skill_name, skills[idx].name))
+        return idx;
+    }
+  }
+  return -1;
+}
+
+// Returns the spell idx, or -1 for no match.
+int spell_name_to_idx(const char *spell_name, bool test_abbreviations) {
+  // Special cases: Test for the increase spells
+  if (is_abbrev("increase reaction", spell_name) || is_abbrev("Increase Reaction", spell_name))
+    return SPELL_INCREA;
+  if (is_abbrev("increase reflexes +1", spell_name) || is_abbrev("Increase Reflexes +1", spell_name))
+    return SPELL_INCREF1;
+  if (is_abbrev("increase reflexes +2", spell_name) || is_abbrev("Increase Reflexes +2", spell_name))
+    return SPELL_INCREF2;
+  if (is_abbrev("increase reflexes +3", spell_name) || is_abbrev("Increase Reflexes +3", spell_name))
+    return SPELL_INCREF3;
+  if (is_abbrev("increase cybered", spell_name) || is_abbrev("Increase Cybered", spell_name))
+    return SPELL_INCCYATTR;
+  if (is_abbrev("increase ", spell_name) || is_abbrev("Increase ", spell_name))
+    return SPELL_INCATTR;
+  
+  // Special cases: Test for the decrease spells
+  if (is_abbrev("decrease cybered", spell_name) || is_abbrev("Decrease Cybered", spell_name))
+    return SPELL_DECCYATTR;
+  if (is_abbrev("decrease ", spell_name) || is_abbrev("Decrease ", spell_name))
+    return SPELL_DECATTR;
+
+  for (int idx = 0; idx < MAX_SPELLS; idx++) {
+    if (!str_cmp(spells[idx].name, spell_name))
+      return idx;
+  }
+
+  if (test_abbreviations) {
+    // Special cases: Test for the increase spells
+    if (is_abbrev(spell_name, "increase reaction") || is_abbrev(spell_name, "Increase Reaction"))
+      return SPELL_INCREA;
+    if (is_abbrev(spell_name, "increase reflexes +1") || is_abbrev(spell_name, "Increase Reflexes +1"))
+      return SPELL_INCREF1;
+    if (is_abbrev(spell_name, "increase reflexes +2") || is_abbrev(spell_name, "Increase Reflexes +2"))
+      return SPELL_INCREF2;
+    if (is_abbrev(spell_name, "increase reflexes +3") || is_abbrev(spell_name, "Increase Reflexes +3"))
+      return SPELL_INCREF3;
+    if (is_abbrev(spell_name, "increase cybered") || is_abbrev(spell_name, "Increase Cybered"))
+      return SPELL_INCCYATTR;
+    if (is_abbrev(spell_name, "increase ") || is_abbrev(spell_name, "Increase "))
+      return SPELL_INCATTR;
+    
+    // Special cases: Test for the decrease spells
+    if (is_abbrev(spell_name, "decrease cybered") || is_abbrev(spell_name, "Decrease Cybered"))
+      return SPELL_DECCYATTR;
+    if (is_abbrev(spell_name, "decrease ") || is_abbrev(spell_name, "Decrease "))
+      return SPELL_DECATTR;
+
+    for (int idx = 0; idx < MAX_SPELLS; idx++) {
+      if (is_abbrev(spell_name, spells[idx].name))
+        return idx;
+    }
+  }
+
+  return -1;
+}
+
+// Returns the power idx, or -1 for no match.
+int power_name_to_idx(const char *power_name, bool test_abbreviations) {
+  for (int idx = ADEPT_MIN_POWER; idx < ADEPT_NUMPOWER; idx++)
+    if (!str_cmp(adept_powers[idx], power_name))
+      return idx;
+
+  if (test_abbreviations) {
+    for (int idx = ADEPT_MIN_POWER; idx < ADEPT_NUMPOWER; idx++)
+      if (is_abbrev(power_name, adept_powers[idx]))
+        return idx;
+  }
+  return -1;
 }

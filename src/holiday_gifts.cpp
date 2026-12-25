@@ -47,7 +47,12 @@ std::vector<class holiday_entry> holiday_entries = {
      "[OOC]: It's our anniversary! Here's to another great year -- and here's a gift for you!",
      "a present fuzzing with digital static",
      "Shrouded in fragments of code, this present looks to be a decidedly out-of-character item. Why not ^WOPEN^n it and see what it contains?",
-     OBJ_ANNIVERSARY_2026_GIFT}
+     OBJ_ANNIVERSARY_2026_GIFT},
+  {"Christmas '26", 1798156165, 1798761599, // 12/24/26 to 12/31/26
+     "A puff of peppermint-scented air distracts you, and before you know it, there's a festive present in your hands.\r\n",
+     "a festive present with 'Happy Holidays!' emblazoned on the tag",
+     "Done up in shiny wrapping paper and finished with a neat bow, this holiday present is sure to please. Why not ^WOPEN^n it now?",
+     OBJ_CHRISTMAS_2026_GIFT}
 };
 
 void award_holiday_gifts() {

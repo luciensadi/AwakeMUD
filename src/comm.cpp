@@ -1618,6 +1618,9 @@ int make_prompt(struct descriptor_data * d)
             case 'k':       // karma
               snprintf(str, sizeof(str), "%0.2f", ((float)GET_KARMA(ch) / 100));
               break;
+            case 'K':       // rep
+              snprintf(str, sizeof(str), "%ld", GET_REP(d->character));
+              break;
             case 'l':       // current weight
               snprintf(str, sizeof(str), "%.2f", IS_CARRYING_W(d->character));
               break;
@@ -1652,6 +1655,9 @@ int make_prompt(struct descriptor_data * d)
               break;
             case 'o':       // offense pool
               snprintf(str, sizeof(str), "%d", GET_OFFENSE(d->character));
+              break;
+            case 'O':       // availability offset
+              snprintf(str, sizeof(str), "%d", GET_AVAIL_OFFSET(d->character));
               break;
             case 'p':       // current physical
             case '&':       // current physical, but subtracted from 10 to give damage boxes taken instead
