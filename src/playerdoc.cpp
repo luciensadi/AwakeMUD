@@ -123,7 +123,7 @@ int alert_player_doctors_of_mort(struct char_data *ch, struct obj_data *docwagon
             }
           }
         } else if (plr->in_veh) {
-          for (vict = plr->in_room->people; vict; vict = vict->next_in_room) {
+          for (vict = plr->in_veh->people; vict; vict = vict->next_in_veh) {
             if (vict != plr && !PRF_FLAGGED(vict, PRF_MUTE_DOCWAGON_ALERTS))
               send_to_char(vict, "%s's DocWagon receiver emits a shrill alarm.\r\n", capitalize(GET_NAME(plr)));
           }
@@ -150,7 +150,7 @@ int alert_player_doctors_of_mort(struct char_data *ch, struct obj_data *docwagon
             }
           }
         } else if (plr->in_veh) {
-          for (vict = plr->in_room->people; vict; vict = vict->next_in_room) {
+          for (vict = plr->in_veh->people; vict; vict = vict->next_in_veh) {
             if (vict != plr && !PRF_FLAGGED(vict, PRF_MUTE_DOCWAGON_ALERTS))
               send_to_char(vict, "%s's DocWagon receiver beeps loudly.\r\n", GET_NAME(plr));
           }        }
@@ -242,7 +242,7 @@ void alert_player_doctors_of_contract_withdrawal(struct char_data *ch, bool with
             send_to_char(vict, "%s's DocWagon receiver emits a sad beep.\r\n", capitalize(GET_NAME(d->character)));
         }
       } else if (d->character->in_veh) {
-        for (vict = d->character->in_room->people; vict; vict = vict->next_in_room) {
+        for (vict = d->character->in_veh->people; vict; vict = vict->next_in_veh) {
           if (vict != d->character && !PRF_FLAGGED(vict, PRF_MUTE_DOCWAGON_ALERTS))
             send_to_char(vict, "%s's DocWagon receiver emits a sad beep.\r\n", capitalize(GET_NAME(d->character)));
         }
@@ -262,7 +262,7 @@ void alert_player_doctors_of_contract_withdrawal(struct char_data *ch, bool with
             send_to_char(vict, "%s's DocWagon receiver beeps a corporate jingle.\r\n", capitalize(GET_NAME(d->character)));
         }
       } else if (d->character->in_veh) {
-        for (vict = d->character->in_room->people; vict; vict = vict->next_in_room) {
+        for (vict = d->character->in_veh->people; vict; vict = vict->next_in_veh) {
           if (vict != d->character && !PRF_FLAGGED(vict, PRF_MUTE_DOCWAGON_ALERTS))
             send_to_char(vict, "%s's DocWagon receiver beeps a corporate jingle.\r\n", capitalize(GET_NAME(d->character)));
         }
@@ -287,7 +287,7 @@ void alert_player_doctors_of_contract_withdrawal(struct char_data *ch, bool with
             send_to_char(vict, "%s's DocWagon receiver emits a cheery beep.\r\n", capitalize(GET_NAME(d->character)));
         }
       } else if (d->character->in_veh) {
-        for (vict = d->character->in_room->people; vict; vict = vict->next_in_room) {
+        for (vict = d->character->in_veh->people; vict; vict = vict->next_in_veh) {
           if (vict != d->character && !PRF_FLAGGED(vict, PRF_MUTE_DOCWAGON_ALERTS))
             send_to_char(vict, "%s's DocWagon receiver emits a cheery beep.\r\n", capitalize(GET_NAME(d->character)));
         }
