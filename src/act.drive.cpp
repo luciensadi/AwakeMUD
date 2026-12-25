@@ -702,38 +702,42 @@ ACMD(do_upgrade)
       return;
     }
     if (GET_VEHICLE_MOD_TYPE(mod) == TYPE_ARMOR || GET_VEHICLE_MOD_TYPE(mod) == TYPE_CONCEALEDARMOR) {
-      if (GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)) && GET_VEHICLE_MOD_TYPE(GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod))) != GET_VEHICLE_MOD_TYPE(mod)) {
-        send_to_char("You cannot mix normal and concealed armor.\r\n", ch);
-        return;
-      }
+      // The above code means we disabled stacking of armor mods, so some of the code below doesn't matter.
+      // Armor mod stacking code preserved in case they're relevant for future vehicle code rewrite.
+      // if (GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)) && GET_VEHICLE_MOD_TYPE(GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod))) != GET_VEHICLE_MOD_TYPE(mod)) {
+      //   send_to_char("You cannot mix normal and concealed armor.\r\n", ch);
+      //   return;
+      // }
       int totalarmor = GET_VEHICLE_MOD_RATING(mod);
-      if (GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)))
-        totalarmor += GET_VEHICLE_MOD_RATING(GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)));
+      // if (GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)))
+      //   totalarmor += GET_VEHICLE_MOD_RATING(GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)));
       if (totalarmor > veh->body / 2) {
         send_to_char("You can't put this much armor on that vehicle.\r\n", ch);
         return;
       }
-      if (!GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)))
-        GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)) = mod;
-      else
-        affect_veh(veh, mod->affected[0].location, -GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod))->affected[0].modifier);
+      // if (!GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)))
+      //   GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)) = mod;
+      // else
+      //   affect_veh(veh, mod->affected[0].location, -GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod))->affected[0].modifier);
 
 #ifdef DIES_IRAE
       // Without a way to create more load space (e.g., uninstalling seats), only truck-size or larger vehicles can be practically up-armored
       // As written, this also erroneously includes the +body from dikote
-      GET_VEHICLE_MOD_LOAD_SPACE_REQUIRED(GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod))) = (veh->body * veh->body) * totalarmor * 5;
+      GET_VEHICLE_MOD_LOAD_SPACE_REQUIRED(mod) = (veh->body * veh->body) * totalarmor * 5;
 #endif
       if (veh->load - veh->usedload < GET_VEHICLE_MOD_LOAD_SPACE_REQUIRED(mod)) {
         send_to_char(ch, "Try as you might, you just can't fit it in.\r\n");
         return;
       }
+      GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)) = mod;
       veh->usedload += get_obj_vehicle_load_usage(mod, TRUE);
       mod->affected[0].modifier = totalarmor;
       affect_veh(veh, mod->affected[0].location, mod->affected[0].modifier);
-      if (GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)) != mod)
-        need_extract = TRUE;
-      else
-        obj_from_char(mod);
+      // More code that only matters if we allow armor mod stacking
+      // if (GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod)) != mod)
+      //   need_extract = TRUE;
+      // else
+      obj_from_char(mod);
     } else {
       if (veh->load - veh->usedload < GET_VEHICLE_MOD_LOAD_SPACE_REQUIRED(mod)) {
         send_to_char(ch, "Try as you might, you just can't fit it in.\r\n");
