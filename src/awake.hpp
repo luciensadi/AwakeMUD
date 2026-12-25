@@ -2770,6 +2770,7 @@ enum {
 #define OBJ_ANNIVERSARY_2025_GIFT          195
 #define OBJ_CHRISTMAS_2025_GIFT            194
 #define OBJ_ANNIVERSARY_2026_GIFT          193
+#define OBJ_CHRISTMAS_2026_GIFT            192
 
 #define OBJ_TITLE_TO_AMERICAR              891
 #define OBJ_TITLE_TO_SCORPION              892
