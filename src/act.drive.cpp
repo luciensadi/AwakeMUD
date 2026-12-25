@@ -723,7 +723,10 @@ ACMD(do_upgrade)
       // As written, this also erroneously includes the +body from dikote
       GET_VEHICLE_MOD_LOAD_SPACE_REQUIRED(GET_MOD(veh, GET_VEHICLE_MOD_LOCATION(mod))) = (veh->body * veh->body) * totalarmor * 5;
 #endif
-
+      if (veh->load - veh->usedload < GET_VEHICLE_MOD_LOAD_SPACE_REQUIRED(mod)) {
+        send_to_char(ch, "Try as you might, you just can't fit it in.\r\n");
+        return;
+      }
       veh->usedload += get_obj_vehicle_load_usage(mod, TRUE);
       mod->affected[0].modifier = totalarmor;
       affect_veh(veh, mod->affected[0].location, mod->affected[0].modifier);
