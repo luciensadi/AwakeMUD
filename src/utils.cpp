@@ -638,7 +638,7 @@ int modify_target_rbuf_raw(struct char_data *ch, char *rbuf, size_t rbuf_len, in
     buf_mod(rbuf, rbuf_len, "Acid", 4);
     WRITEOUT_MSG("Being Melted by Acid", 4);
   }
-  if (ch->points.fire[0] > 0)
+  if (GET_CHAR_FIRE_DURATION(ch) > 0)
   {
     base_target += 4;
     buf_mod(rbuf, rbuf_len, "OnFire", 4);

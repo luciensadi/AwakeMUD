@@ -2449,7 +2449,7 @@ void docwagon_retrieve(struct char_data *ch) {
   }
 
   // Extinguish their fire, if any.
-  ch->points.fire[0] = 0;
+  GET_CHAR_FIRE_DURATION(ch) = 0;
 
   if (PLR_FLAGGED(ch, PLR_IN_CHARGEN)) {
     // Restore them to full health exactly where they're standing.
@@ -6199,7 +6199,7 @@ void perform_violence(void)
     }
 
     // On fire and panicking, or engulfed? Lose your action.
-    if ((ch->points.fire[0] > 0 && success_test(GET_WIL(ch), 6, ch, "process_violence fire test") < 0) || engulfed)
+    if ((GET_CHAR_FIRE_DURATION(ch) > 0 && success_test(GET_WIL(ch), 6, ch, "process_violence fire test") < 0) || engulfed)
     {
       send_to_char("^RThe flames engulfing you cause you to panic!^n\r\n", ch);
       act("$n panics and flails ineffectually.", TRUE, ch, 0, 0, TO_ROOM);

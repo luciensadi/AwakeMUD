@@ -1828,7 +1828,8 @@ void command_interpreter(struct char_data * ch, char *argument, const char *tcna
 #endif
     return;
   }
-  if (ch->points.fire[0] > 0 && success_test(GET_WIL(ch), 6) < 1)
+  // can't panic from fire if you're unconscious
+  if (GET_POS(ch) > POS_SLEEPING && GET_CHAR_FIRE_DURATION(ch) > 0 && success_test(GET_WIL(ch), 6) < 1)
   {
     send_to_char("^RThe flames cause you to panic!^n\r\n", ch);
     WAIT_STATE(ch, 1 RL_SEC);
