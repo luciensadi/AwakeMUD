@@ -54,6 +54,9 @@ void boot_tempdescs() {
 }
 
 void set_room_tempdesc(struct room_data *room, const char *desc, idnum_t idnum) {
+  if (!room)
+    return;
+
   DELETE_AND_NULL_ARRAY(room->temp_desc);
   room->temp_desc = str_dup(desc);
   room->temp_desc_timeout = MAX(1, room->temp_desc_timeout);
@@ -92,10 +95,8 @@ void overwrite_room_desc_with_temp_desc(struct room_data *room, struct char_data
 }
 
 void set_temp_social_flag(struct room_data *room, struct char_data *setter) {
-  FAILURE_CASE(!room, "You're not in a room.");
-  FAILURE_CASE(GET_APARTMENT(room), "You can't set a temporary social flag in an apartment.");
-  FAILURE_CASE(room->room_flags.IsSet(ROOM_ENCOURAGE_CONGREGATION), "This room is already a social room.");
-  FAILURE_CASE(ROOM_IS_PEACEFUL(room), "This room just has a peaceful, easy feeling...");
+  if (!room)
+    return;
 
   mudlog_vfprintf(setter, LOG_MISCLOG, "%s set a temporary social flag at %s (%ld).",
                     GET_CHAR_NAME(setter),
@@ -166,6 +167,10 @@ ACMD(do_tempdesc) {
 
   FAILURE_CASE(IS_NPC(ch), "NPCs can't set tempdescs.");
   FAILURE_CASE(!ch->in_room, "You must be standing in a room to do that.");
+
+  FAILURE_CASE(GET_APARTMENT(ch->in_room), "You can't set a temporary social flag in an apartment.");
+  FAILURE_CASE(ch->in_room->room_flags.IsSet(ROOM_ENCOURAGE_CONGREGATION), "This room is already a social room.");
+  FAILURE_CASE(ROOM_IS_PEACEFUL(ch->in_room), "This room just has a peaceful, easy feeling...");
 
 #ifdef IS_BUILDPORT
   FAILURE_CASE(!access_level(ch, LVL_BUILDER), "Only staff can use this command on the buildport.");
