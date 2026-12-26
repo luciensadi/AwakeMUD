@@ -92,8 +92,10 @@ void overwrite_room_desc_with_temp_desc(struct room_data *room, struct char_data
 }
 
 void set_temp_social_flag(struct room_data *room, struct char_data *setter) {
-  if (!room)
-    return;
+  FAILURE_CASE(!room, "You're not in a room.");
+  FAILURE_CASE(GET_APARTMENT(room), "You can't set a temporary social flag in an apartment.");
+  FAILURE_CASE(room->room_flags.IsSet(ROOM_ENCOURAGE_CONGREGATION), "This room is already a social room.");
+  FAILURE_CASE(ROOM_IS_PEACEFUL(room), "This room just has a peaceful, easy feeling...");
 
   mudlog_vfprintf(setter, LOG_MISCLOG, "%s set a temporary social flag at %s (%ld).",
                     GET_CHAR_NAME(setter),
@@ -101,7 +103,6 @@ void set_temp_social_flag(struct room_data *room, struct char_data *setter) {
                     GET_ROOM_VNUM(room));
 
   room->temp_social_room = TRUE;
-  room->room_flags.SetBit(ROOM_ENCOURAGE_CONGREGATION);
 }
 
 void clear_temp_social_flag(struct room_data *room, struct char_data *clearer) {
@@ -117,7 +118,6 @@ void clear_temp_social_flag(struct room_data *room, struct char_data *clearer) {
     mudlog_vfprintf(NULL, LOG_MISCLOG, "Cleaning up temp social flag @ %s (%ld).", GET_ROOM_NAME(room), GET_ROOM_VNUM(room));
   }
 
-  room->room_flags.RemoveBit(ROOM_ENCOURAGE_CONGREGATION);
   room->temp_social_room = FALSE;
 }
 
