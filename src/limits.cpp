@@ -138,7 +138,8 @@ void mental_gain(struct char_data * ch)
     if (find_workshop(ch, TYPE_MEDICAL))
       gain *= 1.5;
 
-    if (char_is_in_social_room(ch))
+    // We exclude temporary social rooms here, support your local drinking establishments.
+    if (char_is_in_social_room(ch) && !ch->in_room->temp_social_room)
       gain *= 2;
 
     if (ROOM_FLAGGED(ch->in_room, ROOM_STERILE)) {
@@ -256,7 +257,8 @@ void physical_gain(struct char_data * ch)
     if (find_workshop(ch, TYPE_MEDICAL))
       gain *= 1.8;
 
-    if (char_is_in_social_room(ch))
+    // We exclude temporary social rooms here, support your local drinking establishments.
+    if (char_is_in_social_room(ch) && !ch->in_room->temp_social_room)
       gain *= 2;
 
     if (ROOM_FLAGGED(ch->in_room, ROOM_STERILE)) {

@@ -54,6 +54,9 @@ void boot_tempdescs() {
 }
 
 void set_room_tempdesc(struct room_data *room, const char *desc, idnum_t idnum) {
+  if (!room)
+    return;
+
   DELETE_AND_NULL_ARRAY(room->temp_desc);
   room->temp_desc = str_dup(desc);
   room->temp_desc_timeout = MAX(1, room->temp_desc_timeout);
@@ -91,6 +94,34 @@ void overwrite_room_desc_with_temp_desc(struct room_data *room, struct char_data
   write_world_to_disk(get_zone_from_vnum(GET_ROOM_VNUM(room))->number);
 }
 
+void set_temp_social_flag(struct room_data *room, struct char_data *setter) {
+  if (!room)
+    return;
+
+  mudlog_vfprintf(setter, LOG_MISCLOG, "%s set a temporary social flag at %s (%ld).",
+                    GET_CHAR_NAME(setter),
+                    GET_ROOM_NAME(room),
+                    GET_ROOM_VNUM(room));
+
+  room->temp_social_room = TRUE;
+}
+
+void clear_temp_social_flag(struct room_data *room, struct char_data *clearer) {
+  if (!room)
+    return;
+
+  if (clearer) {
+    mudlog_vfprintf(clearer, LOG_WIZLOG, "%s deleted temp social flag @ %s (%ld)",
+                        GET_CHAR_NAME(clearer),
+                        GET_ROOM_NAME(room),
+                        GET_ROOM_VNUM(room));
+  } else {
+    mudlog_vfprintf(NULL, LOG_MISCLOG, "Cleaning up temp social flag @ %s (%ld).", GET_ROOM_NAME(room), GET_ROOM_VNUM(room));
+  }
+
+  room->temp_social_room = FALSE;
+}
+
 void clear_temp_desc(struct room_data *room, struct char_data *clearer) {
   if (!room)
     return;
@@ -102,6 +133,10 @@ void clear_temp_desc(struct room_data *room, struct char_data *clearer) {
                         GET_ROOM_VNUM(room));
   } else {
     mudlog_vfprintf(NULL, LOG_MISCLOG, "Cleaning up temp room desc @ %s (%ld).", GET_ROOM_NAME(room), GET_ROOM_VNUM(room));
+  }
+
+  if (room->temp_social_room) {
+    clear_temp_social_flag(room, clearer);
   }
 
   DELETE_AND_NULL_ARRAY(room->temp_desc);
@@ -133,6 +168,10 @@ ACMD(do_tempdesc) {
   FAILURE_CASE(IS_NPC(ch), "NPCs can't set tempdescs.");
   FAILURE_CASE(!ch->in_room, "You must be standing in a room to do that.");
 
+  FAILURE_CASE(GET_APARTMENT(ch->in_room), "You can't set a temporary social flag in an apartment.");
+  FAILURE_CASE(ch->in_room->room_flags.IsSet(ROOM_ENCOURAGE_CONGREGATION), "This room is already a social room.");
+  FAILURE_CASE(ROOM_IS_PEACEFUL(ch->in_room), "This room just has a peaceful, easy feeling...");
+
 #ifdef IS_BUILDPORT
   FAILURE_CASE(!access_level(ch, LVL_BUILDER), "Only staff can use this command on the buildport.");
   FAILURE_CASE(!PLR_FLAGGED(ch, PLR_OLC), "You must have OLC enabled to set a tempdesc on the buildport.");
@@ -157,9 +196,18 @@ ACMD(do_tempdesc) {
     }
 #endif
 
-    minutes_to_expiry = atoi(argument);
+    // A tempdesc with the social flag will be set to the default expiry time (8 hours, above)
+    if (!str_cmp(argument, "social")) {
+      if (!ch->in_room->temp_social_room)
+        set_temp_social_flag(ch->in_room, ch);
+    } else {
+      if (ch->in_room->temp_social_room)
+        clear_temp_social_flag(ch->in_room, ch);
 
-    FAILURE_CASE(minutes_to_expiry <= 0, "Syntax: TEMPDESC; or TEMPDESC CLEAR; or TEMPDESC <number of minutes to set desc>");
+      minutes_to_expiry = atoi(argument);
+    }
+
+    FAILURE_CASE(minutes_to_expiry <= 0, "Syntax: TEMPDESC; or TEMPDESC CLEAR; or TEMPDESC SOCIAL; or TEMPDESC <number of minutes to set desc>");
   }
 
   ch->in_room->temp_desc_timeout = minutes_to_expiry;
