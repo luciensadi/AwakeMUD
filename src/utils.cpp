@@ -6944,7 +6944,7 @@ bool char_is_in_social_room(struct char_data *ch)
     return FALSE;
   }
 
-  return ch->in_room && ROOM_FLAGGED(ch->in_room, ROOM_ENCOURAGE_CONGREGATION);
+  return ch->in_room && (ROOM_FLAGGED(ch->in_room, ROOM_ENCOURAGE_CONGREGATION) || ch->in_room->temp_social_room);
 }
 
 bool is_custom_ware(struct obj_data *ware)
