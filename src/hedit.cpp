@@ -779,6 +779,13 @@ void hedit_parse(struct descriptor_data *d, const char *arg)
     }
     break;
   case HEDIT_EXIT_ADD2:
+    if (str_str(arg, "access") || str_str(arg, "control") ||
+        str_str(arg, "index") || str_str(arg, "files") ||
+        str_str(arg, "slave") || str_str(arg, "ltg") || str_str(arg, "rtg")) {
+      send_to_char(CH, "ACIFS subsystem names and LTG/RTG cannot but used in host addresses.\r\n");
+      send_to_char(CH, "Enter the addresses and keywords for this host, separated by spaces, with the first one being its official address: ");
+      break;
+    }
     DELETE_ARRAY_IF_EXTANT(d->edit_host->exit->addresses);
     d->edit_host->exit->addresses = str_dup(arg);
     send_to_char(CH, "Is the host hidden? (1 = yes, 0 = no): ");
