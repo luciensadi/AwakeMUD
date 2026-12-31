@@ -1186,7 +1186,7 @@ void point_update(void)
           extract_char(i);
 
           // First, nuke their health.
-          GET_PHYSICAL(victim) = -50;
+          GET_PHYSICAL(victim) = 0;
           GET_MENTAL(victim) = 0;
           // Next, remove their death saves.
           GET_PC_SALVATION_TICKS(victim) = 0;
