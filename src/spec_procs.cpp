@@ -8249,7 +8249,7 @@ SPECIAL(penance)
     act("$n points $p at $N, and it vanishes from $s hand, disappearing into $N with impossible speed. Soundlessly and without fanfare, $E collapses.", FALSE, ch, obj, to, TO_NOTVICT);
 
     // Set them at the lowest possible health...
-    GET_PHYSICAL(to) = 1;
+    GET_PHYSICAL(to) = 100;
     // Then blow them away, dealing up to 20 rounds of lethal damage.
     for (int damage_rounds_limiter = 20; damage_rounds_limiter > 0 && !damage_without_message(ch, to, 10, TYPE_PENANCE, TRUE); damage_rounds_limiter--) {}
     // Assume TO is dead now.
