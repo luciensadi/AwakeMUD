@@ -1105,8 +1105,8 @@ bool mobact_process_memory(struct char_data *ch, struct room_data *room) {
   /* Mob Memory */
   if (MOB_FLAGGED(ch, MOB_MEMORY) && GET_MOB_MEMORY(ch)) {
     for (vict = room->people; vict; vict = vict->next_in_room) {
-      // Skip NPCs, invisibles, and nohassle targets.
-      if (IS_NPC(vict) || !CAN_SEE_ROOM_SPECIFIED(ch, vict, room) || PRF_FLAGGED(vict, PRF_NOHASSLE))
+      // Skip NPCs, invisibles, nohassle, mortally wounded, etc
+      if (vict_is_valid_target(ch, vict))
         continue;
 
       // If we remember them, fuck 'em up.
@@ -1142,7 +1142,8 @@ bool mobact_process_single_helper(struct char_data *ch, struct char_data *vict, 
   // TODO: FIGHTING(vict) is someone we won't help fight players (racial constraints, etc) -- should we join in against them instead?
 
   // If victim is a visible NPC who is fighting a player, and the player can hurt me, assist the NPC.
-  if (IS_NPC(vict) && !IS_NPC(FIGHTING(vict)) && CAN_SEE(ch, vict) && can_hurt(FIGHTING(vict), ch, 0, TRUE)) {
+  // Not using vict_is_valid_target because we're willing to blindfire.
+  if (IS_NPC(vict) && !IS_NPC(FIGHTING(vict)) && CAN_SEE(ch, vict) && can_hurt(FIGHTING(vict), ch, 0, TRUE) && (GET_PHYSICAL(FIGHTING(vict)) < 100)) {
     // The player is in my room, so I can fight them up-close.
     if (FIGHTING(vict)->in_room == ch->in_room) {
       act("$n jumps to the aid of $N!", FALSE, ch, 0, vict, TO_ROOM);
