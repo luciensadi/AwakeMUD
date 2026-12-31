@@ -2464,7 +2464,7 @@ ACMD(do_treat)
 
     // Add a box of health. They get a second box if they're still mortally wounded.
     GET_PHYSICAL(vict) = MIN(GET_MAX_PHYSICAL(vict), GET_PHYSICAL(vict) + 100);
-    if (GET_PHYSICAL(vict) <= 0)
+    if (GET_PHYSICAL(vict) < 100)
       GET_PHYSICAL(vict) = MIN(GET_MAX_PHYSICAL(vict), GET_PHYSICAL(vict) + 100);
 
     // Tack on additional boxes for good rolls.
