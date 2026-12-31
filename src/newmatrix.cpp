@@ -625,7 +625,7 @@ bool fry_mpcp(struct matrix_icon *icon, struct matrix_icon *targ, int success)
     GET_CYBERDECK_MPCP(targ->decker->deck)--; // Damage the virtual deck.
     
     // MPCP damage always occurs to decker physical
-    while (success >= 2 && GET_PHYSICAL(targ->decker->ch) > 0) {
+    while (success >= 2 && GET_PHYSICAL(targ->decker->ch) >= 100) {
       success -= 2;
       if (damage(targ->decker->ch, targ->decker->ch, 1, TYPE_BLACKIC, PHYSICAL))
         return TRUE;

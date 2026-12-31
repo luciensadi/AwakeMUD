@@ -1580,7 +1580,7 @@ void raw_cast_health_spell(struct char_data *ch, struct char_data *vict, int spe
         }
         
         act(rbuf, TRUE, ch, NULL, NULL, TO_ROLLS);
-        if (success > 0 && force >= (GET_PHYSICAL(vict) <= 0 ? -(GET_PHYSICAL(vict) / 100) : 50)) {
+        if (success > 0 && force >= (GET_PHYSICAL(vict) < 100 ? -(GET_PHYSICAL(vict) / 100) : 50)) {
           send_to_char("Your condition stabilizes, you manage to grab a thin hold on life.\r\n", vict);
           act("You successfully sustain that spell on $N.", FALSE, ch, 0, vict, TO_CHAR);
           direct_sustain = create_sustained(ch, vict, spell, force, 0, success, spells[spell].draindamage);
@@ -1602,11 +1602,11 @@ void raw_cast_health_spell(struct char_data *ch, struct char_data *vict, int spe
         }
 
         act(rbuf, TRUE, ch, NULL, NULL, TO_ROLLS);
-        if (GET_PHYSICAL(vict) <= 0)
+        if (GET_PHYSICAL(vict) < 100)
           drain = DEADLY;
-        else if (GET_PHYSICAL(vict) <= 300)
+        else if (GET_PHYSICAL(vict) < 500)
           drain = SERIOUS;
-        else if (GET_PHYSICAL(vict) <= 700)
+        else if (GET_PHYSICAL(vict) < 800)
           drain = MODERATE;
         else if (GET_PHYSICAL(vict) == GET_MAX_PHYSICAL(vict)) {
           send_to_char("You can only cast that on injured victims.\r\n", ch);
@@ -1681,11 +1681,11 @@ void raw_cast_health_spell(struct char_data *ch, struct char_data *vict, int spe
           // For code reasons, the number of successes is capped at the number of boxes of damage they've taken.
           int boxes_healed = MIN((GET_MAX_PHYSICAL(vict) - GET_PHYSICAL(vict) + 99) / 100, success);
 
-          if (GET_PHYSICAL(vict) <= 0)
+          if (GET_PHYSICAL(vict) < 100)
             drain = DEADLY;
-          else if (GET_PHYSICAL(vict) <= 300)
+          else if (GET_PHYSICAL(vict) < 500)
             drain = SERIOUS;
-          else if (GET_PHYSICAL(vict) <= 700)
+          else if (GET_PHYSICAL(vict) < 800)
             drain = MODERATE;
 
           if (success < 1) {
@@ -2600,13 +2600,13 @@ void raw_cast_manipulation_spell(struct char_data *ch, struct char_data *vict, i
           if (!AWAKE(vict)) {
             act("$n's body recoils in pain as the laser beam finds its mark.", FALSE, vict, 0, 0, TO_ROOM);
             send_to_char("You feel an extremely uncomfortable and painful burning sensation.\r\n", vict);
-          } else if (GET_PHYSICAL(vict) - (dam * 100) <= 0) {
+          } else if (GET_PHYSICAL(vict) - (dam * 100) < 100) {
             act("$n is cleanly pierced by the laser beam, the hole cut in $s body smoking as they drop like a rock.", FALSE, vict, 0, 0, TO_ROOM);
             send_to_char("You feel your body cleanly pierced by the laser beam, which leaves a smoking hole in your body.\r\n", vict);
-          } else if (GET_PHYSICAL(vict) - (dam * 100) <= 300) {
+          } else if (GET_PHYSICAL(vict) - (dam * 100) < 500) {
             act("$n is almost pierced by the laser beam, pain filling $s body as a thin wisp of smoke rises from $m.", FALSE, vict, 0, 0, TO_ROOM);
             send_to_char("Your body is filled with intense pain as the laser beam strikes you, inflicting a cauterized wound.\r\n", vict);
-          } else if (GET_PHYSICAL(vict) - (dam * 100) <= 700) {
+          } else if (GET_PHYSICAL(vict) - (dam * 100) < 800) {
             act("$n jolts back as the laser strikes $m, $s body shuddering in pain as the laser beam dissipates.", FALSE, vict, 0, 0, TO_ROOM);
             send_to_char("Pain flashes through your body as the laser strikes, your body shuddering at the intense heat.\r\n", vict);
           } else if (dam > 0) {
@@ -5955,7 +5955,7 @@ ACMD(do_heal)
     send_to_char(TOOBUSY, ch);
   else if (!(vict = get_char_room_vis(ch, arg)))
     send_to_char(ch, "You don't see anyone named '%s' here.\r\n", arg);
-  else if (GET_PHYSICAL(ch) <= 100)
+  else if (GET_PHYSICAL(ch) < 200)
     send_to_char("Succeeding in that task would surely kill you.\r\n", ch);
   else if (GET_PHYSICAL(vict) == GET_MAX_PHYSICAL(vict))
     send_to_char("They don't need your help.\r\n", ch);

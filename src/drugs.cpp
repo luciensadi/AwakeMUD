@@ -961,7 +961,7 @@ struct room_data *_get_random_drug_seller_room() {
 }
 
 bool seek_drugs(struct char_data *ch, int drug_id) {
-  if (GET_PHYSICAL(ch) <= 0 || GET_MENTAL(ch) <= 0) {
+  if (GET_POS(ch) <= POS_STUNNED) {
     // Skip-- stunned or morted.
     return FALSE;
   }

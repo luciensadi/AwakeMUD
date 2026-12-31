@@ -3321,7 +3321,7 @@ bool raw_damage(struct char_data *ch, struct char_data *victim, int dam, int att
     trauma = FALSE;
   }
 
-  if (GET_PHYSICAL(victim) <= 0)
+  if (GET_PHYSICAL(victim) < 100)
     awake = FALSE;
 
   if (dam > 0) {
@@ -3394,7 +3394,7 @@ bool raw_damage(struct char_data *ch, struct char_data *victim, int dam, int att
     // Re-add the effects of damage to their initiative roll.
     GET_INIT_ROLL(victim) -= damage_modifier(victim, 0, 0, 0, 0);
   }
-  if (!awake && GET_PHYSICAL(victim) <= 0)
+  if (!awake && GET_PHYSICAL(victim) < 100)
     GET_LAST_DAMAGETIME(victim) = time(0);
 
   // Easy case: Projections snap back on stun or mort.

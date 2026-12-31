@@ -969,9 +969,8 @@ void process_regeneration(int half_hour)
           end_all_sustained_spells_of_type_affecting_ch(SPELL_RESISTPAIN, 0, ch);
         }
       }
-      if (GET_PHYSICAL(ch) > 0) {
-        AFF_FLAGS(ch).RemoveBit(AFF_STABILIZE);
-      }
+      // Still inside if (GET_POS(ch) >= POS_STUNNED)
+      AFF_FLAGS(ch).RemoveBit(AFF_STABILIZE);
     }
 
     if (GET_POS(ch) == POS_MORTALLYW && half_hour) {

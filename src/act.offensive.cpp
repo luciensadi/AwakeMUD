@@ -1049,7 +1049,8 @@ ACMD(do_prone)
 
   if (AFF_FLAGGED(ch, AFF_PRONE)) {
     // Wounded? You gotta pass a Will test to stand (SR3 p106)
-    if (GET_PHYSICAL(ch) < 10 || GET_MENTAL(ch) < 10) {
+    // But what about pain resistance or editor? -Khai
+    if (GET_PHYSICAL(ch) < GET_MAX_PHYSICAL(ch) || GET_MENTAL(ch) < GET_MAX_MENTAL(ch)) {
       char pronebuf[1000];
       strlcpy(pronebuf, "^ostand-while-wounded will test: ", sizeof(pronebuf));
 

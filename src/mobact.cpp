@@ -212,7 +212,7 @@ bool vict_is_valid_target(struct char_data *ch, struct char_data *vict) {
   }
 
   // Already downed? Failure.
-  if (GET_PHYSICAL(vict) <= 0) {
+  if (GET_PHYSICAL(vict) < 100) {
 #ifdef MOBACT_DEBUG
     snprintf(buf3, sizeof(buf3), "vict_is_valid_target: Skipping %s - they're already mortally wounded.", GET_CHAR_NAME(vict));
     do_say(ch, buf3, 0, 0);
